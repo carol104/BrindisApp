@@ -6,8 +6,24 @@ import type {
   ProductoQueryParams,
 } from '../types/catalogo'
 
-const rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
-const API_BASE_URL = (rawApiUrl && rawApiUrl.length > 0 ? rawApiUrl : 'http://localhost:8003').replace(/\/+$/, '')
+function resolveApiBaseUrl(rawUrl: string | undefined): string {
+  const trimmed = rawUrl?.trim()
+  if (!trimmed) {
+    return 'http://localhost:8003'
+  }
+  const withScheme =
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('/')
+      ? trimmed
+      : `https://${trimmed}`
+
+  return withScheme.replace(/\/+$/, '')
+}
+
+const API_BASE_URL = resolveApiBaseUrl(
+  import.meta.env.VITE_API_URL as string | undefined,
+)
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,

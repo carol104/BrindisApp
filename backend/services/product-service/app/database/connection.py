@@ -1,11 +1,13 @@
 from collections.abc import Generator
 import logging
+import os
 from pathlib import Path
 import time
 
 from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from ..config import settings
 
@@ -13,8 +15,13 @@ logger = logging.getLogger(__name__)
 
 SCHEMA_FILE = Path(__file__).resolve().parent / "schema_licores.sql"
 MIGRATION_LOCK_ID = 72839104
+IS_SERVERLESS = bool(os.getenv("VERCEL"))
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+engine = (
+    create_engine(settings.database_url, poolclass=NullPool)
+    if IS_SERVERLESS
+    else create_engine(settings.database_url, pool_pre_ping=True)
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -28,11 +35,18 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-def ensure_database_initialized(max_attempts: int = 12, retry_delay_s: float = 1.5) -> None:
+def ensure_database_initialized(
+    max_attempts: int | None = None,
+    retry_delay_s: float | None = None,
+) -> None:
     """
     Execute schema_licores.sql idempotently at startup only if the 'productos'
     table does not yet exist. Includes a short connection retry loop for Docker.
     """
+    if max_attempts is None:
+        max_attempts = 2 if IS_SERVERLESS else 12
+    if retry_delay_s is None:
+        retry_delay_s = 0.5 if IS_SERVERLESS else 1.5
     if not SCHEMA_FILE.exists():
         raise FileNotFoundError(f"No se encontró el archivo de migración: {SCHEMA_FILE}")
 

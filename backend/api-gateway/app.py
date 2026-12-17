@@ -29,6 +29,15 @@ def create_gateway_app() -> FastAPI:
         allow_headers=["*"],
     )
     gateway.include_router(product_router)
+
+    @gateway.get("/", tags=["Root"])
+    def root() -> dict[str, str]:
+        return {
+            "service": "AppWhisky - API Gateway",
+            "version": settings.app_version,
+            "health": "/api/health",
+        }
+
     return gateway
 
 

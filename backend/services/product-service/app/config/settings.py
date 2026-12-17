@@ -14,6 +14,10 @@ def _normalize_database_url(raw_url: str) -> str:
     return url
 
 
+def _normalize_origin(origin: str) -> str:
+    return origin.strip().rstrip("/")
+
+
 def _parse_cors_origins(raw_origins: str | None) -> list[str]:
     if not raw_origins or not raw_origins.strip():
         return list(DEFAULT_CORS_ORIGINS)
@@ -23,12 +27,20 @@ def _parse_cors_origins(raw_origins: str | None) -> list[str]:
         try:
             parsed = json.loads(cleaned)
             if isinstance(parsed, list):
-                origins = [str(item).strip() for item in parsed if str(item).strip()]
+                origins = [
+                    _normalize_origin(str(item))
+                    for item in parsed
+                    if _normalize_origin(str(item))
+                ]
                 return origins or list(DEFAULT_CORS_ORIGINS)
         except json.JSONDecodeError:
             pass
 
-    origins = [origin.strip() for origin in cleaned.split(",") if origin.strip()]
+    origins = [
+        _normalize_origin(origin)
+        for origin in cleaned.split(",")
+        if _normalize_origin(origin)
+    ]
     return origins or list(DEFAULT_CORS_ORIGINS)
 
 
