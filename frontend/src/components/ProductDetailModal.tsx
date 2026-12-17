@@ -122,7 +122,7 @@ export function ProductDetailModal({
       aria-labelledby="modal-product-title"
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -134,21 +134,22 @@ export function ProductDetailModal({
           <X className="h-4 w-4" />
         </button>
 
-        {/* Encabezado */}
-        <div className="flex flex-col gap-4 border-b border-slate-800 pb-5 pr-10 sm:flex-row sm:items-center">
+        <div className="grid gap-6 border-b border-slate-800 pb-5 pr-10 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:items-center">
           {activeData.imagen_url ? (
-            <img
-              src={activeData.imagen_url}
-              alt={activeData.producto}
-              className="h-28 w-20 shrink-0 rounded-xl border border-slate-800 bg-slate-950 object-contain p-1.5"
-            />
+            <div className="flex h-64 items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 p-4 sm:h-80">
+              <img
+                src={activeData.imagen_url}
+                alt={activeData.producto}
+                className="h-full w-full object-contain"
+              />
+            </div>
           ) : (
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-              <Wine className="h-7 w-7" />
+            <div className="flex h-64 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400 sm:h-80">
+              <Wine className="h-20 w-20" />
             </div>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-amber-400">
                 {activeData.marca}
