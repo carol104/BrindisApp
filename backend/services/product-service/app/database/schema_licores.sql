@@ -233,24 +233,24 @@ DECLARE
 BEGIN
     -- 1. John Morris Black 750ml + Vaso Gratis
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, es_pack, detalle_empaque, imagen_url)
-    VALUES ('LIC-001', 'Whisky John Morris Black + Vaso Gratis', v_cat_whisky, v_sub_nac, (SELECT id FROM marcas WHERE nombre = 'John Morris'), v_ml_750, 40.00, TRUE, 'Caja negra con vaso gratis', '/images/licores/lic-001.svg')
+    VALUES ('LIC-001', 'Whisky John Morris Black + Vaso Gratis', v_cat_whisky, v_sub_nac, (SELECT id FROM marcas WHERE nombre = 'John Morris'), v_ml_750, 40.00, TRUE, 'Caja negra con vaso gratis', '/images/licores/jhon_morris.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'CONTROL_ECUADOR', 1, 11.01, 11.01, 13.00, 14.50, 13.50);
 
     -- 2. Buchanan's DeLuxe 12 Años 750ml (Cantidad: 2)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
-    VALUES ('LIC-003', 'Whisky Buchanan''s DeLuxe 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Buchanan''s'), v_ml_750, 12, 40.00, 'Botella verde clásica sin caja', '/images/licores/lic-003.svg')
+    VALUES ('LIC-003', 'Whisky Buchanan''s DeLuxe 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Buchanan''s'), v_ml_750, 12, 40.00, 'Botella verde clásica sin caja', '/images/licores/buchanans_deluxe.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'NO_APLICA', 2, 54.50, 54.50, 58.00, 62.00, 60.00);
 
     -- 3. Something Special 750ml (Con timbre SENAE)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
-    VALUES ('LIC-004', 'Whisky Something Special Blended Scotch', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Something Special'), v_ml_750, 40.00, 'Botella facetada estándar', '/images/licores/lic-004.svg')
+    VALUES ('LIC-004', 'Whisky Something Special Blended Scotch', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Something Special'), v_ml_750, 40.00, 'Botella facetada estándar', '/images/licores/something_special.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 19.28, 19.28, 22.00, 24.00, 23.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 4, 19.28, 19.28, 22.00, 24.00, 23.00);
 
     -- 4. Something Special 750ml (Sin timbre visible)
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo, notas)
