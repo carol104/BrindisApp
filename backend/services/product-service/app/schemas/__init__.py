@@ -1,3 +1,4 @@
+from .admin import AdminLoginRequest, AdminLoginResponse
 from .pedido import (
     EstadoPedido,
     PedidoCreate,
@@ -14,6 +15,8 @@ from .producto import (
 )
 
 __all__ = [
+    "AdminLoginRequest",
+    "AdminLoginResponse",
     "EstadoPedido",
     "FiltrosResponse",
     "HealthResponse",

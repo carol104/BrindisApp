@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .database import ensure_database_initialized, get_db
 from .schemas import (
+    AdminLoginRequest,
+    AdminLoginResponse,
     FiltrosResponse,
     HealthResponse,
     PedidoCreate,
@@ -22,6 +24,12 @@ from .services import (
     PedidoValidationError,
     ProductoNotFoundError,
     ProductoService,
+)
+from .services.admin_auth import (
+    ADMIN_TOKEN_TTL_SECONDS,
+    authenticate_admin,
+    create_admin_token,
+    require_admin,
 )
 
 router = APIRouter(prefix="/api", tags=["Catalogo"])
@@ -81,6 +89,24 @@ def obtener_filtros(db: Session = Depends(get_db)) -> FiltrosResponse:
 
 
 @router.post(
+    "/admin/login",
+    response_model=AdminLoginResponse,
+    tags=["Administración"],
+)
+def iniciar_sesion_admin(payload: AdminLoginRequest) -> AdminLoginResponse:
+    if not authenticate_admin(payload.username, payload.password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Usuario o contraseña incorrectos.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return AdminLoginResponse(
+        access_token=create_admin_token(),
+        expires_in=ADMIN_TOKEN_TTL_SECONDS,
+    )
+
+
+@router.post(
     "/pedidos",
     response_model=PedidoOut,
     status_code=status.HTTP_201_CREATED,
@@ -99,7 +125,12 @@ def crear_pedido(
         ) from exc
 
 
-@router.get("/pedidos", response_model=list[PedidoOut], tags=["Pedidos"])
+@router.get(
+    "/pedidos",
+    response_model=list[PedidoOut],
+    tags=["Pedidos"],
+    dependencies=[Depends(require_admin)],
+)
 def listar_pedidos(
     estado: str | None = Query(default=None, description="PENDIENTE o ENTREGADO"),
     db: Session = Depends(get_db),
@@ -113,7 +144,12 @@ def listar_pedidos(
         ) from exc
 
 
-@router.patch("/pedidos/{pedido_id}/estado", response_model=PedidoOut, tags=["Pedidos"])
+@router.patch(
+    "/pedidos/{pedido_id}/estado",
+    response_model=PedidoOut,
+    tags=["Pedidos"],
+    dependencies=[Depends(require_admin)],
+)
 def actualizar_estado_pedido(
     pedido_id: UUID,
     payload: PedidoEstadoUpdate,

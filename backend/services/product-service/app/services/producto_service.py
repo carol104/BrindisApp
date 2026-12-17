@@ -1,7 +1,9 @@
+from typing import TypeVar
 from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..repositories import ProductoRepository
 from ..schemas import (
     FiltrosResponse,
@@ -9,6 +11,9 @@ from ..schemas import (
     ProductoDetalle,
     ProductoResumen,
 )
+from .pricing import discounted_price
+
+ProductModel = TypeVar("ProductModel", bound=ProductoResumen)
 
 
 class ProductoNotFoundError(Exception):
@@ -41,7 +46,7 @@ class ProductoService:
             categoria=_normalize_filter(categoria),
             marca=_normalize_filter(marca),
         )
-        return [ProductoResumen.model_validate(row) for row in rows]
+        return [self._with_discount(ProductoResumen.model_validate(row)) for row in rows]
 
     def obtener_producto(self, db: Session, inventario_id: UUID) -> ProductoDetalle:
         row = self._repository.get_by_inventario_id(db=db, inventario_id=inventario_id)
@@ -49,7 +54,22 @@ class ProductoService:
             raise ProductoNotFoundError(
                 f"No se encontró el producto con inventario_id '{inventario_id}'."
             )
-        return ProductoDetalle.model_validate(row)
+        return self._with_discount(ProductoDetalle.model_validate(row))
+
+    @staticmethod
+    def _with_discount(product: ProductModel) -> ProductModel:
+        original_price = product.precio_publico
+        final_price = discounted_price(
+            original_price,
+            settings.discount_percentage,
+        )
+        return product.model_copy(
+            update={
+                "precio_original": original_price,
+                "descuento_porcentaje": settings.discount_percentage,
+                "precio_publico": float(final_price),
+            }
+        )
 
     def obtener_filtros(self, db: Session) -> FiltrosResponse:
         categorias, marcas = self._repository.list_filtros(db=db)

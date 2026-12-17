@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Minus, Plus, ShieldCheck, Trash2, Wine, X } from 'lucide-react'
+import { ProductPrice } from './ProductPrice'
 import { fetchProductoDetalle } from '../services/api'
 import type { Producto, ProductoDetalle } from '../types/catalogo'
 import {
-  formatCurrency,
   formatEstadoFiscal,
   getStockBadgeInfo,
 } from '../utils/format'
@@ -197,9 +197,12 @@ export function ProductDetailModal({
         <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs text-slate-400">Precio público</p>
-            <p className="text-2xl font-bold text-amber-400">
-              {formatCurrency(activeData.precio_publico)}
-            </p>
+            <ProductPrice
+              originalPrice={activeData.precio_original}
+              currentPrice={activeData.precio_publico}
+              discountPercent={activeData.descuento_porcentaje}
+              variant="detail"
+            />
             <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
               Límite por disponibilidad: {activeData.stock_actual}{' '}

@@ -78,6 +78,22 @@ export function useCart() {
     )
   }, [])
 
+  const syncProducts = useCallback((productos: Producto[]) => {
+    const productsById = new Map(
+      productos.map((producto) => [producto.inventario_id, producto]),
+    )
+    setItems((prev) => {
+      let changed = false
+      const next = prev.map((item) => {
+        const producto = productsById.get(item.producto.inventario_id)
+        if (!producto) return item
+        changed = true
+        return { ...item, producto }
+      })
+      return changed ? next : prev
+    })
+  }, [])
+
   const clearCart = useCallback(() => {
     setItems([])
   }, [])
@@ -111,6 +127,7 @@ export function useCart() {
     addItem,
     updateQuantity,
     removeItem,
+    syncProducts,
     clearCart,
     getItemQuantity,
   }

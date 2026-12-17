@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Check, Plus, Wine } from 'lucide-react'
+import { ProductPrice } from './ProductPrice'
 import type { Producto } from '../types/catalogo'
 import {
-  formatCurrency,
   formatEstadoFiscal,
   getStockBadgeInfo,
 } from '../utils/format'
@@ -97,9 +97,12 @@ export function ProductCard({
           <p className="text-[11px] uppercase tracking-wider text-slate-500">
             Precio
           </p>
-          <p className="text-xl font-bold tracking-tight text-slate-100">
-            {formatCurrency(producto.precio_publico)}
-          </p>
+          <ProductPrice
+            originalPrice={producto.precio_original}
+            currentPrice={producto.precio_publico}
+            discountPercent={producto.descuento_porcentaje}
+            variant="card"
+          />
         </div>
 
         <button

@@ -3,9 +3,11 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..models import PedidoItem
 from ..repositories import PedidoRepository, ProductoRepository
 from ..schemas import PedidoCreate, PedidoOut
+from .pricing import discounted_price
 
 
 class PedidoNotFoundError(Exception):
@@ -48,7 +50,12 @@ class PedidoService:
                     f"(disponible: {catalogo_item.stock_actual}, solicitado: {cantidad})."
                 )
 
-            precio_unitario = float(catalogo_item.precio_publico)
+            precio_unitario = float(
+                discounted_price(
+                    catalogo_item.precio_publico,
+                    settings.discount_percentage,
+                )
+            )
             subtotal = round(precio_unitario * cantidad, 2)
             total = round(total + subtotal, 2)
 

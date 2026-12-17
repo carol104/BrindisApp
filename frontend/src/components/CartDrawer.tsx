@@ -9,6 +9,7 @@ import {
   User,
   X,
 } from 'lucide-react'
+import { ProductPrice } from './ProductPrice'
 import type { CartItem, Pedido } from '../types/catalogo'
 import { formatCurrency } from '../utils/format'
 
@@ -154,9 +155,16 @@ export function CartDrawer({
                           {producto.producto}
                         </h3>
                         <p className="mt-0.5 text-xs text-slate-400">
-                          {producto.presentacion} ·{' '}
-                          {formatCurrency(producto.precio_publico)} c/u
+                          {producto.presentacion}
                         </p>
+                        <div className="mt-1">
+                          <ProductPrice
+                            originalPrice={producto.precio_original}
+                            currentPrice={producto.precio_publico}
+                            discountPercent={producto.descuento_porcentaje}
+                            variant="compact"
+                          />
+                        </div>
                       </div>
 
                       <button

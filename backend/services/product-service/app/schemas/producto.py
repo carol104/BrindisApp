@@ -20,6 +20,8 @@ class ProductoResumen(BaseModel):
     imagen_url: str | None = None
     estado_fiscal: str
     stock_actual: int
+    precio_original: float = 0
+    descuento_porcentaje: int = 0
     precio_publico: float
 
 

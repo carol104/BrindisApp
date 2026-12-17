@@ -67,18 +67,48 @@ export async function createPedido(payload: PedidoCreatePayload): Promise<Pedido
   return data
 }
 
-export async function fetchPedidos(estado?: EstadoPedido): Promise<Pedido[]> {
+export interface AdminLoginPayload {
+  username: string
+  password: string
+}
+
+export interface AdminLoginResponse {
+  access_token: string
+  token_type: 'bearer'
+  expires_in: number
+}
+
+export async function loginAdmin(
+  payload: AdminLoginPayload,
+): Promise<AdminLoginResponse> {
+  const { data } = await apiClient.post<AdminLoginResponse>(
+    '/api/admin/login',
+    payload,
+  )
+  return data
+}
+
+export async function fetchPedidos(
+  estado: EstadoPedido | undefined,
+  token: string,
+): Promise<Pedido[]> {
   const params = estado ? { estado } : undefined
-  const { data } = await apiClient.get<Pedido[]>('/api/pedidos', { params })
+  const { data } = await apiClient.get<Pedido[]>('/api/pedidos', {
+    params,
+    headers: { Authorization: `Bearer ${token}` },
+  })
   return data
 }
 
 export async function updatePedidoEstado(
   pedidoId: string,
   estado: EstadoPedido,
+  token: string,
 ): Promise<Pedido> {
   const { data } = await apiClient.patch<Pedido>(`/api/pedidos/${pedidoId}/estado`, {
     estado,
+  }, {
+    headers: { Authorization: `Bearer ${token}` },
   })
   return data
 }

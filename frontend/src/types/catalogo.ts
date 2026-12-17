@@ -13,6 +13,8 @@ export interface Producto {
   imagen_url: string | null
   estado_fiscal: string
   stock_actual: number
+  precio_original: number
+  descuento_porcentaje: number
   precio_publico: number
 }
 

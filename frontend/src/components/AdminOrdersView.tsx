@@ -12,7 +12,12 @@ import { formatCurrency } from '../utils/format'
 
 type FilterEstado = 'TODOS' | EstadoPedido
 
-export function AdminOrdersView() {
+interface AdminOrdersViewProps {
+  token: string
+  onLogout: () => void
+}
+
+export function AdminOrdersView({ token, onLogout }: AdminOrdersViewProps) {
   const [filterEstado, setFilterEstado] = useState<FilterEstado>('TODOS')
   const [refreshTick, setRefreshTick] = useState(0)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
@@ -35,7 +40,7 @@ export function AdminOrdersView() {
   useEffect(() => {
     let cancelled = false
 
-    fetchPedidos(filterEstado === 'TODOS' ? undefined : filterEstado)
+    fetchPedidos(filterEstado === 'TODOS' ? undefined : filterEstado, token)
       .then((data) => {
         if (!cancelled) {
           setOrdersState({
@@ -58,14 +63,14 @@ export function AdminOrdersView() {
     return () => {
       cancelled = true
     }
-  }, [filterEstado, queryKey])
+  }, [filterEstado, queryKey, token])
 
   const handleToggleEstado = async (pedido: Pedido) => {
     const nuevoEstado: EstadoPedido =
       pedido.estado === 'PENDIENTE' ? 'ENTREGADO' : 'PENDIENTE'
     setUpdatingId(pedido.id)
     try {
-      const updated = await updatePedidoEstado(pedido.id, nuevoEstado)
+      const updated = await updatePedidoEstado(pedido.id, nuevoEstado, token)
       setOrdersState((prev) => ({
         ...prev,
         error: null,
@@ -98,15 +103,24 @@ export function AdminOrdersView() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setRefreshTick((tick) => tick + 1)}
-          disabled={isLoading}
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300 cursor-pointer"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          Actualizar
-        </button>
+        <div className="flex gap-2 self-start">
+          <button
+            type="button"
+            onClick={() => setRefreshTick((tick) => tick + 1)}
+            disabled={isLoading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300 cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            Actualizar
+          </button>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </div>
 
       {/* Filtros de estado */}
