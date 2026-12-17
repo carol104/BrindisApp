@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: miapp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${DB_PORT_HOST}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema_licores.sql:/docker-entrypoint-initdb.d/schema_licores.sql
+
+  backend:
+    build:
+      context: ./backend
+    container_name: miapp_backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT_HOST}:${BACKEND_PORT_CONTAINER}"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      PORT: ${BACKEND_PORT_CONTAINER}
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    container_name: miapp_frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT_HOST}:${FRONTEND_PORT_CONTAINER}"
+    environment:
+      PORT: ${FRONTEND_PORT_CONTAINER}
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
