@@ -238,67 +238,60 @@ BEGIN
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'CONTROL_ECUADOR', 1, 11.01, 11.01, 13.00, 14.50, 13.50);
 
-    -- 2. Lambrusco Dell'Emilia Rosato 750ml
-    INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
-    VALUES ('LIC-002', 'Vino Espumante Lambrusco Dell''Emilia Rosato', v_cat_vino, v_sub_frizz, (SELECT id FROM marcas WHERE nombre = 'Lambrusco Dell''Emilia'), v_ml_750, 8.00, 'Botella transparente con corcho', '/images/licores/lic-002.svg')
-    RETURNING id INTO v_prod_id;
-    INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'NO_APLICA', 1, 9.50, 9.50, 11.50, 13.00, 12.00);
-
-    -- 3. Buchanan's DeLuxe 12 Años 750ml (Cantidad: 2)
+    -- 2. Buchanan's DeLuxe 12 Años 750ml (Cantidad: 2)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-003', 'Whisky Buchanan''s DeLuxe 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Buchanan''s'), v_ml_750, 12, 40.00, 'Botella verde clásica sin caja', '/images/licores/lic-003.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'NO_APLICA', 2, 54.50, 54.50, 58.00, 62.00, 60.00);
 
-    -- 4. Something Special 750ml (Con timbre SENAE)
+    -- 3. Something Special 750ml (Con timbre SENAE)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-004', 'Whisky Something Special Blended Scotch', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Something Special'), v_ml_750, 40.00, 'Botella facetada estándar', '/images/licores/lic-004.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 19.28, 19.28, 22.00, 24.00, 23.00);
 
-    -- 5. Something Special 750ml (Sin timbre visible)
+    -- 4. Something Special 750ml (Sin timbre visible)
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo, notas)
     VALUES (v_prod_id, 'SIN_TIMBRE_DUTY_FREE', 1, 19.28, 19.28, 20.00, 23.00, 21.50, 'Sin timbre fiscal visible');
 
-    -- 6. Something Special 750ml (Cápsula dorada)
+    -- 5. Something Special 750ml (Cápsula dorada)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-005', 'Whisky Something Special Edición Cápsula Dorada', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Something Special'), v_ml_750, 40.00, 'Botella facetada cápsula dorada', '/images/licores/lic-005.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'SIN_TIMBRE_DUTY_FREE', 1, 19.28, 19.28, 20.00, 23.00, 21.50);
 
-    -- 7. Grand Old Parr 12 Años 1000ml
+    -- 6. Grand Old Parr 12 Años 1000ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-006', 'Whisky Grand Old Parr 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Old Parr'), v_ml_1000, 12, 40.00, 'Estuche dorado texturizado', '/images/licores/lic-006.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'NO_APLICA', 1, 61.50, 61.50, 62.00, 65.00, 64.00);
 
-    -- 8. Whisky Old King 750ml + Licorera Gratis
+    -- 7. Whisky Old King 750ml + Licorera Gratis
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, es_pack, detalle_empaque, imagen_url)
     VALUES ('LIC-007', 'Whisky Old King + Licorera Gratis', v_cat_whisky, v_sub_nac, (SELECT id FROM marcas WHERE nombre = 'Old King'), v_ml_750, 40.00, TRUE, 'Caja exhibidora negra con botella decantadora', '/images/licores/lic-007.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'CONTROL_ECUADOR', 1, 10.50, 10.50, 13.00, 15.00, 14.00);
 
-    -- 9. Jack Daniel's Tennessee Honey 700ml
+    -- 8. Jack Daniel's Tennessee Honey 700ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-008', 'Whiskey Jack Daniel''s Tennessee Honey', v_cat_whisky, v_sub_tenn, (SELECT id FROM marcas WHERE nombre = 'Jack Daniel''s'), v_ml_700, 35.00, 'Botella cuadrada sin caja', '/images/licores/lic-008.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'NO_APLICA', 1, 49.31, 49.31, 55.00, 59.00, 57.00);
 
-    -- 10. Passport Scotch 700ml
+    -- 9. Passport Scotch 700ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-009', 'Whisky Passport Scotch', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Passport Scotch'), v_ml_700, 40.00, 'Botella cuadrada verde', '/images/licores/lic-009.svg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 14.28, 14.28, 17.00, 19.00, 18.00);
 
-    -- 11. Black Owl Finest Rare Old Whiskey 750ml
+    -- 10. Black Owl Finest Rare Old Whiskey 750ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-010', 'Whiskey Black Owl Finest Rare Old', v_cat_whisky, v_sub_amer, (SELECT id FROM marcas WHERE nombre = 'Black Owl'), v_ml_750, 40.00, 'Botella negra mate', '/images/licores/lic-010.svg')
     RETURNING id INTO v_prod_id;
@@ -384,3 +377,34 @@ BEGIN
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
     VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 19.45, 19.45, 23.00, 25.00, 24.00);
 END $$;
+
+-- ============================================================================
+-- 7. PEDIDOS / CARRITOS ENVIADOS AL ADMIN (Sin login: Usuario #1 por defecto)
+-- ============================================================================
+
+CREATE TYPE pedido_estado_enum AS ENUM ('PENDIENTE', 'ENTREGADO');
+
+CREATE TABLE pedidos (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    usuario_id INT NOT NULL DEFAULT 1,
+    usuario_nombre VARCHAR(100) NOT NULL DEFAULT 'Usuario 1',
+    estado pedido_estado_enum NOT NULL DEFAULT 'PENDIENTE',
+    total NUMERIC(10,2) NOT NULL DEFAULT 0.00,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE pedido_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    pedido_id UUID NOT NULL REFERENCES pedidos(id) ON DELETE CASCADE,
+    inventario_item_id UUID NOT NULL REFERENCES inventario_items(id) ON DELETE RESTRICT,
+    producto_nombre VARCHAR(180) NOT NULL,
+    marca VARCHAR(100) NOT NULL,
+    presentacion VARCHAR(40) NOT NULL,
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+    precio_unitario NUMERIC(10,2) NOT NULL,
+    subtotal NUMERIC(10,2) NOT NULL
+);
+
+CREATE INDEX idx_pedidos_estado ON pedidos(estado);
+CREATE INDEX idx_pedidos_creado_en ON pedidos(creado_en DESC);

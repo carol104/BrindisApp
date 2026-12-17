@@ -40,3 +40,35 @@ export interface ProductoQueryParams {
   categoria?: string
   marca?: string
 }
+
+export type EstadoPedido = 'PENDIENTE' | 'ENTREGADO'
+
+export interface PedidoItem {
+  id: string
+  inventario_item_id: string
+  producto_nombre: string
+  marca: string
+  presentacion: string
+  cantidad: number
+  precio_unitario: number
+  subtotal: number
+}
+
+export interface Pedido {
+  id: string
+  usuario_id: number
+  usuario_nombre: string
+  estado: EstadoPedido
+  total: number
+  creado_en: string
+  actualizado_en: string
+  items: PedidoItem[]
+}
+
+export interface PedidoCreatePayload {
+  usuario_id: number
+  items: Array<{
+    inventario_id: string
+    cantidad: number
+  }>
+}

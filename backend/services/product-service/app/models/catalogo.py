@@ -8,8 +8,11 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    func,
 )
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
+import uuid
 
 from ..database.connection import Base
 
@@ -127,3 +130,51 @@ class CatalogoInventario(Base):
     precio_reventa_max = Column(Numeric(10, 2), nullable=False)
     precio_publico = Column(Numeric(10, 2), nullable=False)
     margen_estimado_unidad = Column(Numeric(10, 2), nullable=False)
+
+
+class Pedido(Base):
+    __tablename__ = "pedidos"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    usuario_id = Column(Integer, nullable=False, default=1)
+    usuario_nombre = Column(String(100), nullable=False, default="Usuario 1")
+    estado = Column(String(20), nullable=False, default="PENDIENTE")
+    total = Column(Numeric(10, 2), nullable=False, default=0)
+    creado_en = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    actualizado_en = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    items = relationship(
+        "PedidoItem",
+        back_populates="pedido",
+        cascade="all, delete-orphan",
+        order_by="PedidoItem.producto_nombre",
+    )
+
+
+class PedidoItem(Base):
+    __tablename__ = "pedido_items"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    pedido_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("pedidos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    inventario_item_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("inventario_items.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    producto_nombre = Column(String(180), nullable=False)
+    marca = Column(String(100), nullable=False)
+    presentacion = Column(String(40), nullable=False)
+    cantidad = Column(Integer, nullable=False)
+    precio_unitario = Column(Numeric(10, 2), nullable=False)
+    subtotal = Column(Numeric(10, 2), nullable=False)
+
+    pedido = relationship("Pedido", back_populates="items")

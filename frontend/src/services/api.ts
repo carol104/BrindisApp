@@ -1,6 +1,9 @@
 import axios from 'axios'
 import type {
+  EstadoPedido,
   Filtros,
+  Pedido,
+  PedidoCreatePayload,
   Producto,
   ProductoDetalle,
   ProductoQueryParams,
@@ -56,5 +59,26 @@ export async function fetchProductoDetalle(inventarioId: string): Promise<Produc
 
 export async function fetchFiltros(): Promise<Filtros> {
   const { data } = await apiClient.get<Filtros>('/api/filtros')
+  return data
+}
+
+export async function createPedido(payload: PedidoCreatePayload): Promise<Pedido> {
+  const { data } = await apiClient.post<Pedido>('/api/pedidos', payload)
+  return data
+}
+
+export async function fetchPedidos(estado?: EstadoPedido): Promise<Pedido[]> {
+  const params = estado ? { estado } : undefined
+  const { data } = await apiClient.get<Pedido[]>('/api/pedidos', { params })
+  return data
+}
+
+export async function updatePedidoEstado(
+  pedidoId: string,
+  estado: EstadoPedido,
+): Promise<Pedido> {
+  const { data } = await apiClient.patch<Pedido>(`/api/pedidos/${pedidoId}/estado`, {
+    estado,
+  })
   return data
 }

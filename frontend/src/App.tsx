@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, Wine } from 'lucide-react'
+import { AdminOrdersView } from './components/AdminOrdersView'
 import { CartDrawer } from './components/CartDrawer'
 import { CatalogFilters } from './components/CatalogFilters'
-import { Header } from './components/Header'
+import { Header, type AppView } from './components/Header'
 import { ProductCard } from './components/ProductCard'
 import { ProductDetailModal } from './components/ProductDetailModal'
 import { useCart } from './hooks/useCart'
-import { fetchFiltros, fetchProductos } from './services/api'
-import type { Filtros, Producto } from './types/catalogo'
+import { createPedido, fetchFiltros, fetchProductos } from './services/api'
+import type { Filtros, Pedido, Producto } from './types/catalogo'
 
 export function App() {
+  const [activeView, setActiveView] = useState<AppView>('catalog')
   const [filtros, setFiltros] = useState<Filtros>({ categorias: [], marcas: [] })
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -17,6 +19,9 @@ export function App() {
   const [selectedMarca, setSelectedMarca] = useState('')
   const [selectedProducto, setSelectedProducto] = useState<Producto | null>(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
+  const [lastOrder, setLastOrder] = useState<Pedido | null>(null)
 
   const queryKey = `${debouncedSearch}::${selectedCategoria}::${selectedMarca}`
   const [catalogState, setCatalogState] = useState<{
@@ -109,80 +114,118 @@ export function App() {
     setSelectedMarca('')
   }
 
+  const handleCheckout = async () => {
+    if (cartItems.length === 0 || isSubmittingOrder) return
+    setIsSubmittingOrder(true)
+    setCheckoutError(null)
+    try {
+      const created = await createPedido({
+        usuario_id: 1,
+        items: cartItems.map((item) => ({
+          inventario_id: item.producto.inventario_id,
+          cantidad: item.cantidad,
+        })),
+      })
+      setLastOrder(created)
+      clearCart()
+    } catch {
+      setCheckoutError('No se pudo enviar el pedido. Verifica el stock o la conexión.')
+    } finally {
+      setIsSubmittingOrder(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      <Header totalItems={totalItems} onOpenCart={() => setIsCartOpen(true)} />
+      <Header
+        activeView={activeView}
+        totalItems={totalItems}
+        onChangeView={setActiveView}
+        onOpenCart={() => {
+          setCheckoutError(null)
+          setIsCartOpen(true)
+        }}
+      />
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
-            Catálogo de Licores
-          </h2>
-          <p className="text-sm text-slate-400">
-            Selección curada de whiskies y espumantes con disponibilidad en tiempo real.
-          </p>
-        </div>
-
-        <CatalogFilters
-          search={search}
-          selectedCategoria={selectedCategoria}
-          selectedMarca={selectedMarca}
-          filtros={filtros}
-          totalResultados={productos.length}
-          isLoading={isLoading}
-          onSearchChange={setSearch}
-          onCategoriaChange={setSelectedCategoria}
-          onMarcaChange={setSelectedMarca}
-          onReset={handleResetFilters}
-        />
-
-        {error && (
-          <div className="flex items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-            <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-72 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50 p-5"
-              />
-            ))}
-          </div>
-        ) : productos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 text-slate-500">
-              <Wine className="h-6 w-6" />
-            </div>
-            <p className="text-base font-medium text-slate-200">
-              No hay botellas que coincidan con tu búsqueda
-            </p>
-            <p className="mt-1 text-sm text-slate-400">
-              Prueba ajustando el texto o limpiando los filtros activos.
-            </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="mt-4 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 cursor-pointer"
-            >
-              Ver todo el catálogo
-            </button>
-          </div>
+        {activeView === 'admin' ? (
+          <AdminOrdersView />
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {productos.map((producto) => (
-              <ProductCard
-                key={producto.inventario_id}
-                producto={producto}
-                inCartQuantity={getItemQuantity(producto.inventario_id)}
-                onSelect={setSelectedProducto}
-                onQuickAdd={(item) => addItem(item, 1)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="space-y-1">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
+                Catálogo de Licores
+              </h2>
+              <p className="text-sm text-slate-400">
+                Selección curada de whiskies y espumantes con disponibilidad en tiempo real.
+              </p>
+            </div>
+
+            <CatalogFilters
+              search={search}
+              selectedCategoria={selectedCategoria}
+              selectedMarca={selectedMarca}
+              filtros={filtros}
+              totalResultados={productos.length}
+              isLoading={isLoading}
+              onSearchChange={setSearch}
+              onCategoriaChange={setSelectedCategoria}
+              onMarcaChange={setSelectedMarca}
+              onReset={handleResetFilters}
+            />
+
+            {error && (
+              <div className="flex items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+                <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {isLoading ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-72 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/50 p-5"
+                  />
+                ))}
+              </div>
+            ) : productos.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 text-slate-500">
+                  <Wine className="h-6 w-6" />
+                </div>
+                <p className="text-base font-medium text-slate-200">
+                  No hay botellas que coincidan con tu búsqueda
+                </p>
+                <p className="mt-1 text-sm text-slate-400">
+                  Prueba ajustando el texto o limpiando los filtros activos.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="mt-4 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 cursor-pointer"
+                >
+                  Ver todo el catálogo
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {productos.map((producto) => (
+                  <ProductCard
+                    key={producto.inventario_id}
+                    producto={producto}
+                    inCartQuantity={getItemQuantity(producto.inventario_id)}
+                    onSelect={setSelectedProducto}
+                    onQuickAdd={(item) => {
+                      setLastOrder(null)
+                      addItem(item, 1)
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </main>
 
@@ -192,7 +235,10 @@ export function App() {
           producto={selectedProducto}
           inCartQuantity={getItemQuantity(selectedProducto.inventario_id)}
           onClose={() => setSelectedProducto(null)}
-          onAdd={(item) => addItem(item, 1)}
+          onAdd={(item) => {
+            setLastOrder(null)
+            addItem(item, 1)
+          }}
           onUpdateQuantity={updateQuantity}
           onRemove={removeItem}
         />
@@ -203,10 +249,14 @@ export function App() {
         items={cartItems}
         subtotal={subtotal}
         totalItems={totalItems}
+        isSubmitting={isSubmittingOrder}
+        checkoutError={checkoutError}
+        lastOrder={lastOrder}
         onClose={() => setIsCartOpen(false)}
         onUpdateQuantity={updateQuantity}
         onRemoveItem={removeItem}
         onClearCart={clearCart}
+        onCheckout={() => void handleCheckout()}
       />
     </div>
   )

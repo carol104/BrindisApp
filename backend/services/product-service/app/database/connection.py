@@ -18,6 +18,40 @@ SCHEMA_FILE = Path(__file__).resolve().parent / "schema_licores.sql"
 MIGRATION_LOCK_ID = 72839104
 IS_SERVERLESS = bool(os.getenv("VERCEL"))
 
+PEDIDOS_MIGRATION_SQL = """
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pedido_estado_enum') THEN
+        CREATE TYPE pedido_estado_enum AS ENUM ('PENDIENTE', 'ENTREGADO');
+    END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS pedidos (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    usuario_id INT NOT NULL DEFAULT 1,
+    usuario_nombre VARCHAR(100) NOT NULL DEFAULT 'Usuario 1',
+    estado pedido_estado_enum NOT NULL DEFAULT 'PENDIENTE',
+    total NUMERIC(10,2) NOT NULL DEFAULT 0.00,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS pedido_items (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    pedido_id UUID NOT NULL REFERENCES pedidos(id) ON DELETE CASCADE,
+    inventario_item_id UUID NOT NULL REFERENCES inventario_items(id) ON DELETE RESTRICT,
+    producto_nombre VARCHAR(180) NOT NULL,
+    marca VARCHAR(100) NOT NULL,
+    presentacion VARCHAR(40) NOT NULL,
+    cantidad INT NOT NULL CHECK (cantidad > 0),
+    precio_unitario NUMERIC(10,2) NOT NULL,
+    subtotal NUMERIC(10,2) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_pedidos_estado ON pedidos(estado);
+CREATE INDEX IF NOT EXISTS idx_pedidos_creado_en ON pedidos(creado_en DESC);
+"""
+
 _init_lock = threading.Lock()
 _db_initialized = False
 
@@ -76,9 +110,15 @@ def ensure_database_initialized(
                     table_exists = row is not None and row[0] is not None
 
                     if table_exists:
+                        cursor.execute("SELECT to_regclass('public.pedidos');")
+                        pedidos_row = cursor.fetchone()
+                        pedidos_exists = pedidos_row is not None and pedidos_row[0] is not None
+                        if not pedidos_exists:
+                            logger.info("Creando tablas de pedidos...")
+                            cursor.execute(PEDIDOS_MIGRATION_SQL)
                         raw_conn.commit()
                         _db_initialized = True
-                        logger.info("Tabla 'productos' detectada; se omite migración inicial.")
+                        logger.info("Tabla 'productos' detectada; migración verificada.")
                         return
 
                     logger.info("Tabla 'productos' no existe. Ejecutando %s...", SCHEMA_FILE.name)

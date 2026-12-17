@@ -1,0 +1,97 @@
+from collections import defaultdict
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+
+from ..models import PedidoItem
+from ..repositories import PedidoRepository, ProductoRepository
+from ..schemas import PedidoCreate, PedidoOut
+
+
+class PedidoNotFoundError(Exception):
+    """Raised when an order does not exist."""
+
+
+class PedidoValidationError(Exception):
+    """Raised when order items are invalid or exceed available stock."""
+
+
+class PedidoService:
+    """Business logic for submitting carts and managing delivery status."""
+
+    def __init__(
+        self,
+        pedido_repo: PedidoRepository | None = None,
+        producto_repo: ProductoRepository | None = None,
+    ) -> None:
+        self._pedido_repo = pedido_repo or PedidoRepository()
+        self._producto_repo = producto_repo or ProductoRepository()
+
+    def crear_pedido(self, db: Session, payload: PedidoCreate) -> PedidoOut:
+        # Agrupar cantidades si viene el mismo inventario_id repetido
+        cantidades_por_item: dict[UUID, int] = defaultdict(int)
+        for item in payload.items:
+            cantidades_por_item[item.inventario_id] += item.cantidad
+
+        pedido_items: list[PedidoItem] = []
+        total = 0.0
+
+        for inventario_id, cantidad in cantidades_por_item.items():
+            catalogo_item = self._producto_repo.get_by_inventario_id(db, inventario_id)
+            if catalogo_item is None:
+                raise PedidoValidationError(
+                    f"El producto '{inventario_id}' no existe en el catálogo."
+                )
+            if catalogo_item.stock_actual < cantidad:
+                raise PedidoValidationError(
+                    f"Stock insuficiente para '{catalogo_item.producto}' "
+                    f"(disponible: {catalogo_item.stock_actual}, solicitado: {cantidad})."
+                )
+
+            precio_unitario = float(catalogo_item.precio_publico)
+            subtotal = round(precio_unitario * cantidad, 2)
+            total = round(total + subtotal, 2)
+
+            pedido_items.append(
+                PedidoItem(
+                    inventario_item_id=catalogo_item.inventario_id,
+                    producto_nombre=catalogo_item.producto,
+                    marca=catalogo_item.marca,
+                    presentacion=catalogo_item.presentacion,
+                    cantidad=cantidad,
+                    precio_unitario=precio_unitario,
+                    subtotal=subtotal,
+                )
+            )
+
+        usuario_id = payload.usuario_id or 1
+        usuario_nombre = f"Usuario {usuario_id}"
+        pedido = self._pedido_repo.create_pedido(
+            db=db,
+            usuario_id=usuario_id,
+            usuario_nombre=usuario_nombre,
+            items=pedido_items,
+            total=total,
+        )
+        return PedidoOut.model_validate(pedido)
+
+    def listar_pedidos(self, db: Session, estado: str | None = None) -> list[PedidoOut]:
+        normalized = estado.strip().upper() if estado and estado.strip() else None
+        if normalized and normalized not in ("PENDIENTE", "ENTREGADO"):
+            raise PedidoValidationError(
+                "Estado inválido. Valores permitidos: PENDIENTE, ENTREGADO."
+            )
+        pedidos = self._pedido_repo.list_pedidos(db=db, estado=normalized)
+        return [PedidoOut.model_validate(p) for p in pedidos]
+
+    def actualizar_estado(
+        self,
+        db: Session,
+        pedido_id: UUID,
+        estado: str,
+    ) -> PedidoOut:
+        pedido = self._pedido_repo.get_by_id(db=db, pedido_id=pedido_id)
+        if pedido is None:
+            raise PedidoNotFoundError(f"No se encontró el pedido '{pedido_id}'.")
+        updated = self._pedido_repo.update_estado(db=db, pedido=pedido, estado=estado)
+        return PedidoOut.model_validate(updated)

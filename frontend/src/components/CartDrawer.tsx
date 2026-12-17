@@ -1,6 +1,15 @@
 import { useEffect } from 'react'
-import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
-import type { CartItem } from '../types/catalogo'
+import {
+  CheckCircle2,
+  Minus,
+  Plus,
+  Send,
+  ShoppingBag,
+  Trash2,
+  User,
+  X,
+} from 'lucide-react'
+import type { CartItem, Pedido } from '../types/catalogo'
 import { formatCurrency } from '../utils/format'
 
 interface CartDrawerProps {
@@ -8,10 +17,14 @@ interface CartDrawerProps {
   items: CartItem[]
   subtotal: number
   totalItems: number
+  isSubmitting: boolean
+  checkoutError: string | null
+  lastOrder: Pedido | null
   onClose: () => void
   onUpdateQuantity: (inventarioId: string, cantidad: number) => void
   onRemoveItem: (inventarioId: string) => void
   onClearCart: () => void
+  onCheckout: () => void
 }
 
 export function CartDrawer({
@@ -19,10 +32,14 @@ export function CartDrawer({
   items,
   subtotal,
   totalItems,
+  isSubmitting,
+  checkoutError,
+  lastOrder,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
+  onCheckout,
 }: CartDrawerProps) {
   useEffect(() => {
     if (!isOpen) return
@@ -74,8 +91,39 @@ export function CartDrawer({
           </button>
         </div>
 
+        {/* Identificador fijo sin login */}
+        <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-5 py-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-slate-300">
+            <User className="h-3.5 w-3.5 text-amber-400" />
+            Cliente actual: <strong className="text-slate-100">Usuario #1</strong>
+          </span>
+          <span className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400">
+            ID: 1
+          </span>
+        </div>
+
         {/* Lista de ítems */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          {lastOrder && items.length === 0 && (
+            <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-left">
+              <div className="flex items-center gap-2 text-emerald-300">
+                <CheckCircle2 className="h-5 w-5 shrink-0" />
+                <p className="text-sm font-semibold">
+                  ¡Compra enviada al administrador!
+                </p>
+              </div>
+              <p className="mt-1.5 text-xs text-emerald-200/80">
+                Tu pedido de <strong>{lastOrder.usuario_nombre}</strong> (ID{' '}
+                {lastOrder.usuario_id}) por{' '}
+                <strong>{formatCurrency(lastOrder.total)}</strong> quedó registrado
+                como <strong>{lastOrder.estado}</strong>.
+              </p>
+              <p className="mt-1 font-mono text-[11px] text-emerald-300/70">
+                Pedido: {lastOrder.id.slice(0, 8)}
+              </p>
+            </div>
+          )}
+
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-800 bg-slate-950 text-slate-500">
@@ -85,7 +133,7 @@ export function CartDrawer({
                 El carrito está vacío
               </p>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
-                Explora el catálogo y agrega las botellas que desees reservar.
+                Explora el catálogo y agrega las botellas que desees comprar.
               </p>
             </div>
           ) : (
@@ -172,9 +220,15 @@ export function CartDrawer({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-800 bg-slate-950/90 px-5 py-4">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="text-sm text-slate-400">Subtotal estimado</span>
+        <div className="space-y-3 border-t border-slate-800 bg-slate-950/90 px-5 py-4">
+          {checkoutError && (
+            <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              {checkoutError}
+            </p>
+          )}
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-slate-400">Total a pagar</span>
             <span className="text-xl font-bold text-amber-400">
               {formatCurrency(subtotal)}
             </span>
@@ -182,15 +236,29 @@ export function CartDrawer({
 
           <button
             type="button"
-            disabled={items.length === 0}
-            onClick={onClearCart}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
-              items.length === 0
-                ? 'border-slate-800 bg-slate-900 text-slate-600 cursor-not-allowed'
-                : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer'
+            disabled={items.length === 0 || isSubmitting}
+            onClick={onCheckout}
+            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+              items.length === 0 || isSubmitting
+                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                : 'bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer'
             }`}
           >
-            <Trash2 className="h-4 w-4" />
+            <Send className="h-4 w-4" />
+            {isSubmitting ? 'Enviando pedido...' : 'Finalizar compra'}
+          </button>
+
+          <button
+            type="button"
+            disabled={items.length === 0 || isSubmitting}
+            onClick={onClearCart}
+            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-medium transition ${
+              items.length === 0 || isSubmitting
+                ? 'border-slate-800 bg-slate-900 text-slate-600 cursor-not-allowed'
+                : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer'
+            }`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
             Vaciar carrito
           </button>
         </div>

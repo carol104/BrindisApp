@@ -10,13 +10,23 @@ from .database import ensure_database_initialized, get_db
 from .schemas import (
     FiltrosResponse,
     HealthResponse,
+    PedidoCreate,
+    PedidoEstadoUpdate,
+    PedidoOut,
     ProductoDetalle,
     ProductoResumen,
 )
-from .services import ProductoNotFoundError, ProductoService
+from .services import (
+    PedidoNotFoundError,
+    PedidoService,
+    PedidoValidationError,
+    ProductoNotFoundError,
+    ProductoService,
+)
 
 router = APIRouter(prefix="/api", tags=["Catalogo"])
 _producto_service = ProductoService()
+_pedido_service = PedidoService()
 
 
 @asynccontextmanager
@@ -68,6 +78,58 @@ def obtener_producto(
 @router.get("/filtros", response_model=FiltrosResponse)
 def obtener_filtros(db: Session = Depends(get_db)) -> FiltrosResponse:
     return _producto_service.obtener_filtros(db=db)
+
+
+@router.post(
+    "/pedidos",
+    response_model=PedidoOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Pedidos"],
+)
+def crear_pedido(
+    payload: PedidoCreate,
+    db: Session = Depends(get_db),
+) -> PedidoOut:
+    try:
+        return _pedido_service.crear_pedido(db=db, payload=payload)
+    except PedidoValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get("/pedidos", response_model=list[PedidoOut], tags=["Pedidos"])
+def listar_pedidos(
+    estado: str | None = Query(default=None, description="PENDIENTE o ENTREGADO"),
+    db: Session = Depends(get_db),
+) -> list[PedidoOut]:
+    try:
+        return _pedido_service.listar_pedidos(db=db, estado=estado)
+    except PedidoValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+
+@router.patch("/pedidos/{pedido_id}/estado", response_model=PedidoOut, tags=["Pedidos"])
+def actualizar_estado_pedido(
+    pedido_id: UUID,
+    payload: PedidoEstadoUpdate,
+    db: Session = Depends(get_db),
+) -> PedidoOut:
+    try:
+        return _pedido_service.actualizar_estado(
+            db=db,
+            pedido_id=pedido_id,
+            estado=payload.estado,
+        )
+    except PedidoNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
 
 
 def create_app() -> FastAPI:
