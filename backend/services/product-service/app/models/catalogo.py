@@ -119,6 +119,7 @@ class CatalogoInventario(Base):
     anejo_anos = Column(SmallInteger, nullable=True)
     grado_alcoholico = Column(Numeric(4, 2), nullable=True)
     detalle_empaque = Column(String(150), nullable=True)
+    imagen_url = Column(Text, nullable=True)
     estado_fiscal = Column(String(40), nullable=False)
     stock_actual = Column(Integer, nullable=False)
     precio_referencia_tienda = Column(Numeric(10, 2), nullable=True)

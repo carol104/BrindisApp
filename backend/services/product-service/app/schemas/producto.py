@@ -17,6 +17,7 @@ class ProductoResumen(BaseModel):
     volumen_ml: int
     presentacion: str
     anejo_anos: int | None = None
+    imagen_url: str | None = None
     estado_fiscal: str
     stock_actual: int
     precio_publico: float

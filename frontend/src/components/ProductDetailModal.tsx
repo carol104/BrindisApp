@@ -135,10 +135,18 @@ export function ProductDetailModal({
         </button>
 
         {/* Encabezado */}
-        <div className="flex flex-col gap-4 border-b border-slate-800 pb-5 pr-10 sm:flex-row sm:items-start">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-            <Wine className="h-7 w-7" />
-          </div>
+        <div className="flex flex-col gap-4 border-b border-slate-800 pb-5 pr-10 sm:flex-row sm:items-center">
+          {activeData.imagen_url ? (
+            <img
+              src={activeData.imagen_url}
+              alt={activeData.producto}
+              className="h-28 w-20 shrink-0 rounded-xl border border-slate-800 bg-slate-950 object-contain p-1.5"
+            />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+              <Wine className="h-7 w-7" />
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">

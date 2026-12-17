@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Check, Plus, Wine } from 'lucide-react'
 import type { Producto } from '../types/catalogo'
 import {
@@ -19,9 +20,11 @@ export function ProductCard({
   onSelect,
   onQuickAdd,
 }: ProductCardProps) {
+  const [imgFailed, setImgFailed] = useState(false)
   const stockBadge = getStockBadgeInfo(producto.stock_actual)
   const isOutOfStock = producto.stock_actual <= 0
   const reachedStockLimit = inCartQuantity >= producto.stock_actual
+  const showImage = Boolean(producto.imagen_url) && !imgFailed
 
   return (
     <article
@@ -50,21 +53,32 @@ export function ProductCard({
           </span>
         </div>
 
-        {/* Emblema visual minimalista */}
-        <div className="mb-4 flex items-center justify-between rounded-xl border border-slate-800/80 bg-gradient-to-br from-slate-950 to-slate-900/80 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-400 transition group-hover:scale-105">
-              <Wine className="h-5 w-5" />
+        {/* Imagen de botella */}
+        <div className="mb-4 flex items-center gap-3.5 rounded-xl border border-slate-800/80 bg-gradient-to-br from-slate-950 to-slate-900/80 p-3">
+          {showImage ? (
+            <img
+              src={producto.imagen_url ?? undefined}
+              alt={producto.producto}
+              loading="lazy"
+              onError={() => setImgFailed(true)}
+              className="h-24 w-18 shrink-0 rounded-lg border border-slate-800/80 bg-slate-950 object-contain p-1 transition duration-200 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-24 w-18 shrink-0 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400">
+              <Wine className="h-6 w-6" />
             </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-amber-400/90">
-                {producto.marca}
-              </p>
-              <p className="text-xs text-slate-400">
-                {producto.presentacion}
-                {producto.anejo_anos ? ` · ${producto.anejo_anos} años` : ''}
-              </p>
-            </div>
+          )}
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium uppercase tracking-wider text-amber-400/90">
+              {producto.marca}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {producto.presentacion}
+              {producto.anejo_anos ? ` · ${producto.anejo_anos} años` : ''}
+            </p>
+            {producto.sku && (
+              <p className="mt-1 text-[11px] text-slate-500">{producto.sku}</p>
+            )}
           </div>
         </div>
 

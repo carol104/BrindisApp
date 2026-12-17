@@ -10,6 +10,7 @@ export interface Producto {
   volumen_ml: number
   presentacion: string
   anejo_anos: number | null
+  imagen_url: string | null
   estado_fiscal: string
   stock_actual: number
   precio_publico: number
