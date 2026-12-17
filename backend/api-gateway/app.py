@@ -1,17 +1,29 @@
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import sys
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-_PRODUCT_SERVICE_DIR = (
-    Path(__file__).resolve().parent.parent / "services" / "product-service"
+_PRODUCT_SERVICE_APP_DIR = (
+    Path(__file__).resolve().parent.parent / "services" / "product-service" / "app"
 )
-if str(_PRODUCT_SERVICE_DIR) not in sys.path:
-    sys.path.insert(0, str(_PRODUCT_SERVICE_DIR))
+_PKG_NAME = "product_service_app"
 
-from app.app import lifespan, router as product_router  # noqa: E402
-from app.config import settings  # noqa: E402
+if _PKG_NAME not in sys.modules:
+    _pkg_spec = spec_from_file_location(
+        _PKG_NAME,
+        _PRODUCT_SERVICE_APP_DIR / "__init__.py",
+        submodule_search_locations=[str(_PRODUCT_SERVICE_APP_DIR)],
+    )
+    if _pkg_spec is None or _pkg_spec.loader is None:
+        raise RuntimeError(f"No se pudo cargar {_PRODUCT_SERVICE_APP_DIR}")
+    _pkg_mod = module_from_spec(_pkg_spec)
+    sys.modules[_PKG_NAME] = _pkg_mod
+    _pkg_spec.loader.exec_module(_pkg_mod)
+
+from product_service_app.app import lifespan, router as product_router  # noqa: E402
+from product_service_app.config import settings  # noqa: E402
 
 
 def create_gateway_app() -> FastAPI:
