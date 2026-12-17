@@ -1,0 +1,41 @@
+export interface Producto {
+  inventario_id: string
+  producto_id: string
+  sku: string | null
+  producto: string
+  categoria: string
+  subcategoria: string | null
+  marca: string
+  pais_origen: string | null
+  volumen_ml: number
+  presentacion: string
+  anejo_anos: number | null
+  estado_fiscal: string
+  stock_actual: number
+  precio_publico: number
+}
+
+export interface ProductoDetalle extends Producto {
+  grado_alcoholico: number | null
+  detalle_empaque: string | null
+  precio_referencia_tienda: number | null
+  precio_reventa_min: number
+  precio_reventa_max: number
+  margen_estimado_unidad: number
+}
+
+export interface Filtros {
+  categorias: string[]
+  marcas: string[]
+}
+
+export interface CartItem {
+  producto: Producto
+  cantidad: number
+}
+
+export interface ProductoQueryParams {
+  q?: string
+  categoria?: string
+  marca?: string
+}

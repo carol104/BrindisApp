@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { CartItem, Producto } from '../types/catalogo'
+
+const STORAGE_KEY = 'appwhisky_cart_v1'
+
+function loadInitialCart(): CartItem[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+
+    return parsed.filter((item): item is CartItem => {
+      if (!item || typeof item !== 'object') return false
+      const candidate = item as Partial<CartItem>
+      return (
+        Boolean(candidate.producto?.inventario_id) &&
+        typeof candidate.cantidad === 'number' &&
+        candidate.cantidad > 0
+      )
+    })
+  } catch {
+    return []
+  }
+}
+
+export function useCart() {
+  const [items, setItems] = useState<CartItem[]>(loadInitialCart)
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    } catch {
+      // Ignore storage quota / privacy mode errors cleanly
+    }
+  }, [items])
+
+  const addItem = useCallback((producto: Producto, delta = 1) => {
+    if (producto.stock_actual <= 0 || delta <= 0) return
+
+    setItems((prev) => {
+      const index = prev.findIndex(
+        (item) => item.producto.inventario_id === producto.inventario_id,
+      )
+
+      if (index === -1) {
+        const nextQty = Math.min(delta, producto.stock_actual)
+        return [...prev, { producto, cantidad: nextQty }]
+      }
+
+      const current = prev[index]
+      const nextQty = Math.min(current.cantidad + delta, producto.stock_actual)
+      if (nextQty === current.cantidad) return prev
+
+      const next = [...prev]
+      next[index] = { producto, cantidad: nextQty }
+      return next
+    })
+  }, [])
+
+  const updateQuantity = useCallback((inventarioId: string, cantidad: number) => {
+    setItems((prev) => {
+      if (cantidad <= 0) {
+        return prev.filter((item) => item.producto.inventario_id !== inventarioId)
+      }
+
+      return prev.map((item) => {
+        if (item.producto.inventario_id !== inventarioId) return item
+        const clamped = Math.min(cantidad, item.producto.stock_actual)
+        return { ...item, cantidad: clamped }
+      })
+    })
+  }, [])
+
+  const removeItem = useCallback((inventarioId: string) => {
+    setItems((prev) =>
+      prev.filter((item) => item.producto.inventario_id !== inventarioId),
+    )
+  }, [])
+
+  const clearCart = useCallback(() => {
+    setItems([])
+  }, [])
+
+  const getItemQuantity = useCallback(
+    (inventarioId: string): number => {
+      const found = items.find((item) => item.producto.inventario_id === inventarioId)
+      return found ? found.cantidad : 0
+    },
+    [items],
+  )
+
+  const totalItems = useMemo(
+    () => items.reduce((acc, item) => acc + item.cantidad, 0),
+    [items],
+  )
+
+  const subtotal = useMemo(
+    () =>
+      items.reduce(
+        (acc, item) => acc + item.producto.precio_publico * item.cantidad,
+        0,
+      ),
+    [items],
+  )
+
+  return {
+    items,
+    totalItems,
+    subtotal,
+    addItem,
+    updateQuantity,
+    removeItem,
+    clearCart,
+    getItemQuantity,
+  }
+}

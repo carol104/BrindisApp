@@ -1,0 +1,82 @@
+from collections.abc import Generator
+import logging
+from pathlib import Path
+import time
+
+from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
+
+from ..config import settings
+
+logger = logging.getLogger(__name__)
+
+SCHEMA_FILE = Path(__file__).resolve().parent / "schema_licores.sql"
+MIGRATION_LOCK_ID = 72839104
+
+engine = create_engine(settings.database_url, pool_pre_ping=True)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a transactional SQLAlchemy session per request."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def ensure_database_initialized(max_attempts: int = 12, retry_delay_s: float = 1.5) -> None:
+    """
+    Execute schema_licores.sql idempotently at startup only if the 'productos'
+    table does not yet exist. Includes a short connection retry loop for Docker.
+    """
+    if not SCHEMA_FILE.exists():
+        raise FileNotFoundError(f"No se encontró el archivo de migración: {SCHEMA_FILE}")
+
+    last_error: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        raw_conn = None
+        try:
+            raw_conn = engine.raw_connection()
+            with raw_conn.cursor() as cursor:
+                cursor.execute("SELECT pg_advisory_xact_lock(%s);", (MIGRATION_LOCK_ID,))
+                cursor.execute("SELECT to_regclass('public.productos');")
+                row = cursor.fetchone()
+                table_exists = row is not None and row[0] is not None
+
+                if table_exists:
+                    raw_conn.commit()
+                    logger.info("Tabla 'productos' detectada; se omite migración inicial.")
+                    return
+
+                logger.info("Tabla 'productos' no existe. Ejecutando %s...", SCHEMA_FILE.name)
+                sql_script = SCHEMA_FILE.read_text(encoding="utf-8")
+                cursor.execute(sql_script)
+            raw_conn.commit()
+            logger.info("Migración y seed ejecutados correctamente.")
+            return
+        except OperationalError as exc:
+            last_error = exc
+            if raw_conn is not None:
+                raw_conn.rollback()
+            logger.warning(
+                "Base de datos no disponible (intento %s/%s): %s",
+                attempt,
+                max_attempts,
+                exc,
+            )
+            if attempt < max_attempts:
+                time.sleep(retry_delay_s)
+        except Exception:
+            if raw_conn is not None:
+                raw_conn.rollback()
+            raise
+        finally:
+            if raw_conn is not None:
+                raw_conn.close()
+
+    if last_error is not None:
+        raise last_error
