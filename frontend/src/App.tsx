@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import axios from 'axios'
 import { AlertCircle, Wine } from 'lucide-react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AdminPage } from './components/AdminPage'
@@ -22,8 +23,9 @@ function CatalogPage() {
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [lastOrder, setLastOrder] = useState<Pedido | null>(null)
+  const [stockRefreshVersion, setStockRefreshVersion] = useState(0)
 
-  const queryKey = `${debouncedSearch}::${selectedCategoria}::${selectedMarca}`
+  const queryKey = `${debouncedSearch}::${selectedCategoria}::${selectedMarca}::${stockRefreshVersion}`
   const [catalogState, setCatalogState] = useState<{
     resolvedKey: string | null
     productos: Producto[]
@@ -130,8 +132,15 @@ function CatalogPage() {
       })
       setLastOrder(created)
       clearCart()
-    } catch {
-      setCheckoutError('No se pudo enviar el pedido. Verifica el stock o la conexión.')
+      setStockRefreshVersion((version) => version + 1)
+    } catch (checkoutRequestError) {
+      const detail = axios.isAxiosError<{ detail?: string }>(checkoutRequestError)
+        ? checkoutRequestError.response?.data?.detail
+        : undefined
+      setCheckoutError(
+        detail ?? 'No se pudo enviar el pedido. Verifica el stock o la conexión.',
+      )
+      setStockRefreshVersion((version) => version + 1)
     } finally {
       setIsSubmittingOrder(false)
     }
@@ -228,6 +237,7 @@ function CatalogPage() {
           key={selectedProducto.inventario_id}
           producto={selectedProducto}
           inCartQuantity={getItemQuantity(selectedProducto.inventario_id)}
+          onProductsRefresh={syncProducts}
           onClose={() => setSelectedProducto(null)}
           onAdd={(item) => {
             setLastOrder(null)

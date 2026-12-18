@@ -10,14 +10,23 @@ function loadInitialCart(): CartItem[] {
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
 
-    return parsed.filter((item): item is CartItem => {
-      if (!item || typeof item !== 'object') return false
+    return parsed.flatMap((item): CartItem[] => {
+      if (!item || typeof item !== 'object') return []
       const candidate = item as Partial<CartItem>
-      return (
-        Boolean(candidate.producto?.inventario_id) &&
-        typeof candidate.cantidad === 'number' &&
-        candidate.cantidad > 0
-      )
+      const producto = candidate.producto
+      const cantidad = candidate.cantidad
+      if (
+        !producto?.inventario_id ||
+        typeof cantidad !== 'number' ||
+        !Number.isInteger(cantidad) ||
+        !Number.isInteger(producto.stock_actual) ||
+        producto.stock_actual <= 0 ||
+        cantidad <= 0
+      ) {
+        return []
+      }
+
+      return [{ producto, cantidad: Math.min(cantidad, producto.stock_actual) }]
     })
   } catch {
     return []
@@ -36,7 +45,14 @@ export function useCart() {
   }, [items])
 
   const addItem = useCallback((producto: Producto, delta = 1) => {
-    if (producto.stock_actual <= 0 || delta <= 0) return
+    if (
+      !Number.isInteger(producto.stock_actual) ||
+      producto.stock_actual <= 0 ||
+      !Number.isInteger(delta) ||
+      delta <= 0
+    ) {
+      return
+    }
 
     setItems((prev) => {
       const index = prev.findIndex(
@@ -50,7 +66,7 @@ export function useCart() {
 
       const current = prev[index]
       const nextQty = Math.min(current.cantidad + delta, producto.stock_actual)
-      if (nextQty === current.cantidad) return prev
+      if (nextQty === current.cantidad && current.producto === producto) return prev
 
       const next = [...prev]
       next[index] = { producto, cantidad: nextQty }
@@ -60,13 +76,15 @@ export function useCart() {
 
   const updateQuantity = useCallback((inventarioId: string, cantidad: number) => {
     setItems((prev) => {
+      if (!Number.isInteger(cantidad)) return prev
       if (cantidad <= 0) {
         return prev.filter((item) => item.producto.inventario_id !== inventarioId)
       }
 
-      return prev.map((item) => {
-        if (item.producto.inventario_id !== inventarioId) return item
+      return prev.flatMap((item) => {
+        if (item.producto.inventario_id !== inventarioId) return [item]
         const clamped = Math.min(cantidad, item.producto.stock_actual)
+        if (clamped <= 0) return []
         return { ...item, cantidad: clamped }
       })
     })
@@ -84,11 +102,15 @@ export function useCart() {
     )
     setItems((prev) => {
       let changed = false
-      const next = prev.map((item) => {
+      const next = prev.flatMap((item) => {
         const producto = productsById.get(item.producto.inventario_id)
-        if (!producto) return item
+        if (!producto) return [item]
         changed = true
-        return { ...item, producto }
+        if (producto.stock_actual <= 0) return []
+        return {
+          producto,
+          cantidad: Math.min(item.cantidad, producto.stock_actual),
+        }
       })
       return changed ? next : prev
     })

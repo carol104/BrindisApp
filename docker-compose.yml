@@ -11,7 +11,7 @@ services:
       - "${DB_PORT_HOST}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/schema_licores.sql:/docker-entrypoint-initdb.d/schema_licores.sql
+      - ./backend/services/product-service/app/database/schema_licores.sql:/docker-entrypoint-initdb.d/schema_licores.sql
 
   backend:
     build:

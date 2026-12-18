@@ -94,9 +94,6 @@ export function ProductCard({
       {/* Footer de precio y acción rápida */}
       <div className="mt-5 flex items-end justify-between border-t border-slate-800/80 pt-4">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-slate-500">
-            Precio
-          </p>
           <ProductPrice
             originalPrice={producto.precio_original}
             currentPrice={producto.precio_publico}

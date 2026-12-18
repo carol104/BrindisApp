@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Minus, Plus, ShieldCheck, Trash2, Wine, X } from 'lucide-react'
+import { Minus, Plus, Trash2, Wine, X } from 'lucide-react'
 import { ProductPrice } from './ProductPrice'
 import { fetchProductoDetalle } from '../services/api'
 import type { Producto, ProductoDetalle } from '../types/catalogo'
@@ -11,6 +11,7 @@ import {
 interface ProductDetailModalProps {
   producto: Producto
   inCartQuantity: number
+  onProductsRefresh: (productos: Producto[]) => void
   onClose: () => void
   onAdd: (producto: Producto) => void
   onUpdateQuantity: (inventarioId: string, cantidad: number) => void
@@ -20,6 +21,7 @@ interface ProductDetailModalProps {
 export function ProductDetailModal({
   producto,
   inCartQuantity,
+  onProductsRefresh,
   onClose,
   onAdd,
   onUpdateQuantity,
@@ -35,6 +37,7 @@ export function ProductDetailModal({
       .then((data) => {
         if (!cancelled) {
           setDetalle(data)
+          onProductsRefresh([data])
         }
       })
       .catch(() => {
@@ -51,7 +54,7 @@ export function ProductDetailModal({
     return () => {
       cancelled = true
     }
-  }, [producto.inventario_id])
+  }, [producto.inventario_id, onProductsRefresh])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -196,18 +199,12 @@ export function ProductDetailModal({
         {/* Footer de precio y control de carrito */}
         <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs text-slate-400">Precio público</p>
             <ProductPrice
               originalPrice={activeData.precio_original}
               currentPrice={activeData.precio_publico}
               discountPercent={activeData.descuento_porcentaje}
               variant="detail"
             />
-            <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Límite por disponibilidad: {activeData.stock_actual}{' '}
-              {activeData.stock_actual === 1 ? 'botella' : 'botellas'}
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

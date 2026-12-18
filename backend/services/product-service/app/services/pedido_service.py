@@ -36,18 +36,33 @@ class PedidoService:
             cantidades_por_item[item.inventario_id] += item.cantidad
 
         pedido_items: list[PedidoItem] = []
+        salidas_stock: list[tuple[UUID, int, float]] = []
         total = 0.0
+        usuario_id = payload.usuario_id or 1
+        usuario_nombre = f"Usuario {usuario_id}"
 
-        for inventario_id, cantidad in cantidades_por_item.items():
+        for inventario_id, cantidad in sorted(
+            cantidades_por_item.items(),
+            key=lambda item: str(item[0]),
+        ):
+            inventory_item = self._producto_repo.lock_inventory_item(
+                db,
+                inventario_id,
+            )
+            if inventory_item is None:
+                raise PedidoValidationError(
+                    f"El producto '{inventario_id}' no existe en el catálogo."
+                )
+
             catalogo_item = self._producto_repo.get_by_inventario_id(db, inventario_id)
             if catalogo_item is None:
                 raise PedidoValidationError(
                     f"El producto '{inventario_id}' no existe en el catálogo."
                 )
-            if catalogo_item.stock_actual < cantidad:
+            if inventory_item.stock_actual < cantidad:
                 raise PedidoValidationError(
                     f"Stock insuficiente para '{catalogo_item.producto}' "
-                    f"(disponible: {catalogo_item.stock_actual}, solicitado: {cantidad})."
+                    f"(disponible: {inventory_item.stock_actual}, solicitado: {cantidad})."
                 )
 
             precio_unitario = float(
@@ -70,9 +85,17 @@ class PedidoService:
                     subtotal=subtotal,
                 )
             )
+            salidas_stock.append((inventario_id, cantidad, precio_unitario))
 
-        usuario_id = payload.usuario_id or 1
-        usuario_nombre = f"Usuario {usuario_id}"
+        for inventario_id, cantidad, precio_unitario in salidas_stock:
+            self._producto_repo.register_sale(
+                db=db,
+                inventario_id=inventario_id,
+                cantidad=cantidad,
+                precio_unitario=precio_unitario,
+                cliente=usuario_nombre,
+            )
+
         pedido = self._pedido_repo.create_pedido(
             db=db,
             usuario_id=usuario_id,

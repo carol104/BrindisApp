@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from ..models import CatalogoInventario
+from ..models import CatalogoInventario, InventarioItem
 
 
 class ProductoRepository:
@@ -54,6 +54,55 @@ class ProductoRepository:
             CatalogoInventario.inventario_id == inventario_id
         )
         return db.scalars(stmt).first()
+
+    @staticmethod
+    def lock_inventory_item(
+        db: Session,
+        inventario_id: UUID,
+    ) -> InventarioItem | None:
+        stmt = (
+            select(InventarioItem)
+            .where(InventarioItem.id == inventario_id)
+            .with_for_update()
+        )
+        return db.scalars(stmt).first()
+
+    @staticmethod
+    def register_sale(
+        db: Session,
+        inventario_id: UUID,
+        cantidad: int,
+        precio_unitario: float,
+        cliente: str,
+    ) -> None:
+        db.execute(
+            text(
+                """
+                INSERT INTO movimientos_inventario (
+                    inventario_item_id,
+                    tipo,
+                    cantidad,
+                    precio_unitario,
+                    cliente_o_proveedor,
+                    observacion
+                )
+                VALUES (
+                    :inventario_id,
+                    'SALIDA_VENTA'::tipo_movimiento_enum,
+                    :cantidad,
+                    :precio_unitario,
+                    :cliente,
+                    'Pedido realizado desde el catálogo'
+                )
+                """
+            ),
+            {
+                "inventario_id": inventario_id,
+                "cantidad": cantidad,
+                "precio_unitario": precio_unitario,
+                "cliente": cliente,
+            },
+        )
 
     @staticmethod
     def list_filtros(db: Session) -> tuple[list[str], list[str]]:
