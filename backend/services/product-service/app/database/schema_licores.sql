@@ -243,21 +243,21 @@ BEGIN
     VALUES ('LIC-003', 'Whisky Buchanan''s DeLuxe 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Buchanan''s'), v_ml_750, 12, 40.00, 'Botella verde clásica sin caja', '/images/licores/buchanans_deluxe.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'NO_APLICA', 2, 54.50, 54.50, 58.00, 62.00, 60.00);
+    VALUES (v_prod_id, 'NO_APLICA', 2, 54.50, 54.50, 58.00, 62.00, 54.50);
 
     -- 3. Something Special 750ml (Con timbre SENAE)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-004', 'Whisky Something Special Blended Scotch', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Something Special'), v_ml_750, 40.00, 'Botella facetada estándar', '/images/licores/something_special.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 4, 19.28, 19.28, 22.00, 24.00, 23.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 4, 19.28, 19.28, 22.00, 24.00, 19.28);
 
     -- 4. Grand Old Parr 12 Años 1000ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-006', 'Whisky Grand Old Parr 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Old Parr'), v_ml_1000, 12, 40.00, 'Estuche dorado texturizado', '/images/licores/grand_old_parr.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'NO_APLICA', 1, 61.50, 61.50, 62.00, 65.00, 64.00);
+    VALUES (v_prod_id, 'NO_APLICA', 1, 61.50, 61.50, 62.00, 65.00, 37.74);
 
     -- 5. Whisky Old King 750ml + Licorera Gratis
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, es_pack, detalle_empaque, imagen_url)
@@ -271,7 +271,7 @@ BEGIN
     VALUES ('LIC-008', 'Whiskey Jack Daniel''s Tennessee Honey', v_cat_whisky, v_sub_tenn, (SELECT id FROM marcas WHERE nombre = 'Jack Daniel''s'), v_ml_700, 35.00, 'Botella cuadrada sin caja', '/images/licores/honey_jack_daniels.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'NO_APLICA', 1, 49.31, 49.31, 55.00, 59.00, 57.00);
+    VALUES (v_prod_id, 'NO_APLICA', 1, 49.31, 49.31, 55.00, 59.00, 49.31);
 
     -- 7. Passport Scotch 700ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
@@ -285,21 +285,21 @@ BEGIN
     VALUES ('LIC-010', 'Whiskey Black Owl Finest Rare Old', v_cat_whisky, v_sub_amer, (SELECT id FROM marcas WHERE nombre = 'Black Owl'), v_ml_750, 40.00, 'Botella negra mate', '/images/licores/black_owl.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'CONTROL_ECUADOR', 1, 9.50, 9.50, 12.00, 14.00, 13.00);
+    VALUES (v_prod_id, 'CONTROL_ECUADOR', 1, 10.19, 9.50, 12.00, 15.00, 14.5);
 
     -- 9. Johnnie Walker Red Label 750ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-011', 'Whisky Johnnie Walker Red Label', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Johnnie Walker'), v_ml_750, 40.00, 'Botella rectangular clásica', '/images/licores/red_jhonny_walker.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 17.33, 17.33, 21.00, 23.50, 22.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 3, 17.33, 17.33, 21.00, 23.50, 17.33);
 
     -- 9. Buchanan's DeLuxe 12 Años 1000ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-012', 'Whisky Buchanan''s DeLuxe 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Buchanan''s'), v_ml_1000, 12, 40.00, 'Botella verde 1 Litro', '/images/licores/buchanans_2.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 67.51, 67.51, 74.00, 78.00, 76.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 67.51, 67.51, 74.00, 78.00, 67.51);
 
     -- 10. Special Reserve Black Premium 700ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
@@ -334,21 +334,21 @@ BEGIN
     VALUES ('LIC-018', 'Whisky Johnnie Walker Green Label 15 Años', v_cat_whisky, v_sub_malt, (SELECT id FROM marcas WHERE nombre = 'Johnnie Walker'), v_ml_750, 15, 43.00, 'Botella rectangular Blended Malt', '/images/licores/green_jhonny_walker.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 90.00, 90.00, 98.00, 108.00, 102.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 90.00, 90.00, 98.00, 108.00, 85.00);
 
     -- 15. Chivas Regal 12 Años 700ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-019', 'Whisky Chivas Regal 12 Años (XII)', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Chivas Regal'), v_ml_700, 12, 40.00, 'Botella clásica', '/images/licores/chivas.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 40.35, 40.35, 45.00, 49.00, 47.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 40.35, 40.35, 45.00, 49.00, 40.35);
 
     -- 16. Johnnie Walker Black Label 12 Años 1000ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, anejo_anos, grado_alcoholico, detalle_empaque, imagen_url)
     VALUES ('LIC-020', 'Whisky Johnnie Walker Black Label 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Johnnie Walker'), v_ml_1000, 12, 40.00, 'Botella rectangular 1 Litro', '/images/licores/black_jhonny_walker_2.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 72.54, 72.54, 78.00, 84.00, 80.00);
+    VALUES (v_prod_id, 'TIMBRE_SENAE', 1, 72.54, 72.54, 78.00, 84.00, 60.00);
 
     -- 17. Ballantine's Finest 750ml
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
