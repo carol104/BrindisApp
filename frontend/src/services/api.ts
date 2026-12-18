@@ -20,7 +20,7 @@ import {
 function resolveApiBaseUrl(rawUrl: string | undefined): string {
   const trimmed = rawUrl?.trim()
   if (!trimmed) {
-    return 'http://localhost:8003'
+    return import.meta.env.DEV ? 'http://localhost:8003' : ''
   }
   const withScheme =
     trimmed.startsWith('http://') ||

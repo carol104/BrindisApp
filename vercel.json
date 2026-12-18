@@ -3,7 +3,12 @@
   "services": {
     "backend": {
       "root": "backend",
-      "framework": "fastapi"
+      "framework": "fastapi",
+      "functions": {
+        "api/index.py": {
+          "includeFiles": "{app.py,api-gateway/**,services/**}"
+        }
+      }
     },
     "frontend": {
       "root": "frontend",
