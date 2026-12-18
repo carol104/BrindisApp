@@ -243,7 +243,7 @@ BEGIN
     VALUES ('LIC-003', 'Whisky Buchanan''s DeLuxe 12 Años', v_cat_whisky, v_sub_scotch, (SELECT id FROM marcas WHERE nombre = 'Buchanan''s'), v_ml_750, 12, 40.00, 'Botella verde clásica sin caja', '/images/licores/buchanans_deluxe.jpeg')
     RETURNING id INTO v_prod_id;
     INSERT INTO inventario_items (producto_id, estado_fiscal, stock_actual, costo_compra_unitario, precio_referencia_tienda, precio_reventa_min, precio_reventa_max, precio_venta_fijo)
-    VALUES (v_prod_id, 'NO_APLICA', 2, 54.50, 54.50, 58.00, 62.00, 54.50);
+    VALUES (v_prod_id, 'NO_APLICA', 1, 54.50, 54.50, 58.00, 62.00, 54.50);
 
     -- 3. Something Special 750ml (Con timbre SENAE)
     INSERT INTO productos (sku, nombre, categoria_id, subcategoria_id, marca_id, presentacion_id, grado_alcoholico, detalle_empaque, imagen_url)
