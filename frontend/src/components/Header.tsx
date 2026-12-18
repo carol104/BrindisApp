@@ -1,5 +1,4 @@
-import { ClipboardList, ShoppingBag, Store, Wine } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { ShoppingBag, Wine } from 'lucide-react'
 
 interface HeaderProps {
   totalItems: number
@@ -30,39 +29,6 @@ export function Header({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <nav
-            aria-label="Navegación principal"
-            className="inline-flex rounded-xl border border-slate-800 bg-slate-900/90 p-1"
-          >
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  isActive
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-300 hover:text-slate-100'
-                }`
-              }
-            >
-              <Store className="h-3.5 w-3.5" />
-              Catálogo
-            </NavLink>
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  isActive
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-300 hover:text-slate-100'
-                }`
-              }
-            >
-              <ClipboardList className="h-3.5 w-3.5" />
-              Admin
-            </NavLink>
-          </nav>
-
           {showCart && onOpenCart && (
             <button
               type="button"

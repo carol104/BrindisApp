@@ -8,6 +8,10 @@ import type {
   ProductoDetalle,
   ProductoQueryParams,
 } from '../types/catalogo'
+import {
+  calculateDiscountedPrice,
+  DEFAULT_PRODUCT_DISCOUNT_PERCENTAGE,
+} from '../utils/format'
 
 function resolveApiBaseUrl(rawUrl: string | undefined): string {
   const trimmed = rawUrl?.trim()
@@ -36,6 +40,32 @@ const apiClient = axios.create({
   },
 })
 
+function normalizeProductPricing<T extends Producto>(product: T): T {
+  if (!Number.isFinite(product.precio_publico) || product.precio_publico < 0) {
+    throw new Error(`Precio inválido para el producto ${product.inventario_id}.`)
+  }
+
+  const hasPricingMetadata =
+    Number.isFinite(product.precio_original) &&
+    (product.precio_original > 0 || product.precio_publico === 0) &&
+    Number.isInteger(product.descuento_porcentaje) &&
+    product.descuento_porcentaje >= 0 &&
+    product.descuento_porcentaje <= 100
+  const originalPrice = hasPricingMetadata
+    ? product.precio_original
+    : product.precio_publico
+  const discountPercent = hasPricingMetadata
+    ? product.descuento_porcentaje
+    : DEFAULT_PRODUCT_DISCOUNT_PERCENTAGE
+
+  return {
+    ...product,
+    precio_original: originalPrice,
+    descuento_porcentaje: discountPercent,
+    precio_publico: calculateDiscountedPrice(originalPrice, discountPercent),
+  }
+}
+
 export async function fetchProductos(params: ProductoQueryParams = {}): Promise<Producto[]> {
   const query: Record<string, string> = {}
   if (params.q && params.q.trim()) {
@@ -49,12 +79,12 @@ export async function fetchProductos(params: ProductoQueryParams = {}): Promise<
   }
 
   const { data } = await apiClient.get<Producto[]>('/api/productos', { params: query })
-  return data
+  return data.map(normalizeProductPricing)
 }
 
 export async function fetchProductoDetalle(inventarioId: string): Promise<ProductoDetalle> {
   const { data } = await apiClient.get<ProductoDetalle>(`/api/productos/${inventarioId}`)
-  return data
+  return normalizeProductPricing(data)
 }
 
 export async function fetchFiltros(): Promise<Filtros> {

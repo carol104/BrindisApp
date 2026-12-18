@@ -1,3 +1,5 @@
+export const DEFAULT_PRODUCT_DISCOUNT_PERCENTAGE = 30
+
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat('es-EC', {
     style: 'currency',
@@ -5,6 +7,24 @@ export function formatCurrency(value: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value)
+}
+
+export function calculateDiscountedPrice(
+  originalPrice: number,
+  discountPercent: number,
+): number {
+  if (
+    !Number.isFinite(originalPrice) ||
+    originalPrice < 0 ||
+    !Number.isInteger(discountPercent) ||
+    discountPercent < 0 ||
+    discountPercent > 100
+  ) {
+    throw new RangeError('Precio o porcentaje de descuento inválido.')
+  }
+
+  const originalPriceInCents = Math.round(originalPrice * 100)
+  return Math.round((originalPriceInCents * (100 - discountPercent)) / 100) / 100
 }
 
 const FISCAL_LABELS: Record<string, string> = {
