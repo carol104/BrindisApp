@@ -1,15 +1,19 @@
-import { ShoppingBag, Wine } from 'lucide-react'
+import { ClipboardList, ShoppingBag, Wine } from 'lucide-react'
 
 interface HeaderProps {
   totalItems: number
   onOpenCart?: () => void
   showCart?: boolean
+  onOpenOrders?: () => void
+  showOrders?: boolean
 }
 
 export function Header({
   totalItems,
   onOpenCart,
   showCart = true,
+  onOpenOrders,
+  showOrders = true,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
@@ -29,6 +33,16 @@ export function Header({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          {showOrders && onOpenOrders && (
+            <button
+              type="button"
+              onClick={onOpenOrders}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-100 transition hover:border-amber-500/50 hover:bg-slate-800 cursor-pointer"
+            >
+              <ClipboardList className="h-4 w-4 text-amber-400" />
+              <span>Mis pedidos</span>
+            </button>
+          )}
           {showCart && onOpenCart && (
             <button
               type="button"

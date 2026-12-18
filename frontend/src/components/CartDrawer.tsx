@@ -242,6 +242,10 @@ export function CartDrawer({
             </span>
           </div>
 
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Puedes enviar varios carritos; no necesitas esperar a que un pedido pendiente sea entregado.
+          </p>
+
           <button
             type="button"
             disabled={items.length === 0 || isSubmitting}

@@ -1,5 +1,9 @@
 import axios from 'axios'
 import type {
+  AdminCatalogoOpciones,
+  AdminCategoria,
+  AdminProducto,
+  AdminProductoInput,
   EstadoPedido,
   Filtros,
   Pedido,
@@ -97,6 +101,11 @@ export async function createPedido(payload: PedidoCreatePayload): Promise<Pedido
   return data
 }
 
+export async function fetchMisPedidos(): Promise<Pedido[]> {
+  const { data } = await apiClient.get<Pedido[]>('/api/pedidos/mis-pedidos')
+  return data
+}
+
 export interface AdminLoginPayload {
   username: string
   password: string
@@ -140,5 +149,79 @@ export async function updatePedidoEstado(
   }, {
     headers: { Authorization: `Bearer ${token}` },
   })
+  return data
+}
+
+export async function fetchAdminCatalogOptions(
+  token: string,
+): Promise<AdminCatalogoOpciones> {
+  const { data } = await apiClient.get<AdminCatalogoOpciones>(
+    '/api/admin/catalogo/opciones',
+    { headers: { Authorization: `Bearer ${token}` } },
+  )
+  return data
+}
+
+export async function fetchAdminCategories(token: string): Promise<AdminCategoria[]> {
+  const { data } = await apiClient.get<AdminCategoria[]>('/api/admin/categorias', {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  return data
+}
+
+export async function createAdminCategory(
+  payload: Pick<AdminCategoria, 'nombre' | 'descripcion'>,
+  token: string,
+): Promise<AdminCategoria> {
+  const { data } = await apiClient.post<AdminCategoria>(
+    '/api/admin/categorias',
+    payload,
+    { headers: { Authorization: `Bearer ${token}` } },
+  )
+  return data
+}
+
+export async function updateAdminCategory(
+  categoryId: number,
+  payload: Pick<AdminCategoria, 'nombre' | 'descripcion' | 'activo'>,
+  token: string,
+): Promise<AdminCategoria> {
+  const { data } = await apiClient.put<AdminCategoria>(
+    `/api/admin/categorias/${categoryId}`,
+    payload,
+    { headers: { Authorization: `Bearer ${token}` } },
+  )
+  return data
+}
+
+export async function fetchAdminProducts(token: string): Promise<AdminProducto[]> {
+  const { data } = await apiClient.get<AdminProducto[]>('/api/admin/productos', {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  return data
+}
+
+export async function createAdminProduct(
+  payload: AdminProductoInput,
+  token: string,
+): Promise<AdminProducto> {
+  const { data } = await apiClient.post<AdminProducto>(
+    '/api/admin/productos',
+    payload,
+    { headers: { Authorization: `Bearer ${token}` } },
+  )
+  return data
+}
+
+export async function updateAdminProduct(
+  inventoryId: string,
+  payload: AdminProductoInput,
+  token: string,
+): Promise<AdminProducto> {
+  const { data } = await apiClient.put<AdminProducto>(
+    `/api/admin/productos/${inventoryId}`,
+    payload,
+    { headers: { Authorization: `Bearer ${token}` } },
+  )
   return data
 }

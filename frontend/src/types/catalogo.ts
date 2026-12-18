@@ -74,3 +74,85 @@ export interface PedidoCreatePayload {
     cantidad: number
   }>
 }
+
+export interface AdminCategoria {
+  id: number
+  nombre: string
+  descripcion: string | null
+  activo: boolean
+  creado_en: string
+}
+
+export interface AdminMarca {
+  id: number
+  nombre: string
+}
+
+export interface AdminPresentacion {
+  id: number
+  volumen_ml: number
+  etiqueta: string
+}
+
+export interface AdminCatalogoOpciones {
+  categorias: AdminCategoria[]
+  marcas: AdminMarca[]
+  presentaciones: AdminPresentacion[]
+}
+
+export interface AdminProducto {
+  inventario_id: string
+  producto_id: string
+  sku: string | null
+  producto: string
+  categoria_id: number
+  categoria: string
+  subcategoria_id: number | null
+  subcategoria: string | null
+  marca_id: number
+  marca: string
+  presentacion_id: number
+  presentacion: string
+  volumen_ml: number
+  anejo_anos: number | null
+  grado_alcoholico: number | null
+  es_pack: boolean
+  detalle_empaque: string | null
+  imagen_url: string | null
+  estado_fiscal: string
+  ubicacion: string | null
+  stock_actual: number
+  stock_minimo: number
+  costo_compra_unitario: number
+  precio_referencia_tienda: number | null
+  precio_reventa_min: number
+  precio_reventa_max: number
+  precio_venta_fijo: number | null
+  notas: string | null
+  activo: boolean
+}
+
+export interface AdminProductoInput {
+  sku: string | null
+  producto: string
+  categoria_id: number
+  subcategoria_id: number | null
+  marca_id: number
+  presentacion_id: number
+  anejo_anos: number | null
+  grado_alcoholico: number | null
+  es_pack: boolean
+  detalle_empaque: string | null
+  imagen_url: string | null
+  estado_fiscal: string
+  ubicacion: string | null
+  stock_actual: number
+  stock_minimo: number
+  costo_compra_unitario: number
+  precio_referencia_tienda: number | null
+  precio_reventa_min: number
+  precio_reventa_max: number
+  precio_venta_fijo: number | null
+  notas: string | null
+  activo: boolean
+}

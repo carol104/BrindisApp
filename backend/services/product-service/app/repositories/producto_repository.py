@@ -3,7 +3,13 @@ from uuid import UUID
 from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from ..models import CatalogoInventario, InventarioItem
+from ..models import (
+    CatalogoInventario,
+    Categoria,
+    InventarioItem,
+    Marca,
+    Producto,
+)
 
 
 class ProductoRepository:
@@ -16,7 +22,17 @@ class ProductoRepository:
         categoria: str | None = None,
         marca: str | None = None,
     ) -> list[CatalogoInventario]:
-        stmt = select(CatalogoInventario)
+        stmt = (
+            select(CatalogoInventario)
+            .join(Producto, Producto.id == CatalogoInventario.producto_id)
+            .join(Categoria, Categoria.id == Producto.categoria_id)
+            .join(Marca, Marca.id == Producto.marca_id)
+            .where(
+                Producto.activo.is_(True),
+                Categoria.activo.is_(True),
+                Marca.activo.is_(True),
+            )
+        )
 
         if q:
             pattern = f"%{q}%"
@@ -50,8 +66,17 @@ class ProductoRepository:
         db: Session,
         inventario_id: UUID,
     ) -> CatalogoInventario | None:
-        stmt = select(CatalogoInventario).where(
-            CatalogoInventario.inventario_id == inventario_id
+        stmt = (
+            select(CatalogoInventario)
+            .join(Producto, Producto.id == CatalogoInventario.producto_id)
+            .join(Categoria, Categoria.id == Producto.categoria_id)
+            .join(Marca, Marca.id == Producto.marca_id)
+            .where(
+                CatalogoInventario.inventario_id == inventario_id,
+                Producto.activo.is_(True),
+                Categoria.activo.is_(True),
+                Marca.activo.is_(True),
+            )
         )
         return db.scalars(stmt).first()
 
@@ -108,11 +133,27 @@ class ProductoRepository:
     def list_filtros(db: Session) -> tuple[list[str], list[str]]:
         cat_stmt = (
             select(CatalogoInventario.categoria)
+            .join(Producto, Producto.id == CatalogoInventario.producto_id)
+            .join(Categoria, Categoria.id == Producto.categoria_id)
+            .join(Marca, Marca.id == Producto.marca_id)
+            .where(
+                Producto.activo.is_(True),
+                Categoria.activo.is_(True),
+                Marca.activo.is_(True),
+            )
             .distinct()
             .order_by(CatalogoInventario.categoria.asc())
         )
         marca_stmt = (
             select(CatalogoInventario.marca)
+            .join(Producto, Producto.id == CatalogoInventario.producto_id)
+            .join(Categoria, Categoria.id == Producto.categoria_id)
+            .join(Marca, Marca.id == Producto.marca_id)
+            .where(
+                Producto.activo.is_(True),
+                Categoria.activo.is_(True),
+                Marca.activo.is_(True),
+            )
             .distinct()
             .order_by(CatalogoInventario.marca.asc())
         )

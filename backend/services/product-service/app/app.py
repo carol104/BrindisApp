@@ -8,8 +8,14 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .database import ensure_database_initialized, get_db
 from .schemas import (
+    AdminCatalogoOpciones,
+    AdminCategoriaCreate,
+    AdminCategoriaOut,
+    AdminCategoriaUpdate,
     AdminLoginRequest,
     AdminLoginResponse,
+    AdminProductoInput,
+    AdminProductoOut,
     FiltrosResponse,
     HealthResponse,
     PedidoCreate,
@@ -25,6 +31,11 @@ from .services import (
     ProductoNotFoundError,
     ProductoService,
 )
+from .services.admin_catalog_service import (
+    AdminCatalogConflictError,
+    AdminCatalogNotFoundError,
+    AdminCatalogService,
+)
 from .services.admin_auth import (
     ADMIN_TOKEN_TTL_SECONDS,
     authenticate_admin,
@@ -35,6 +46,7 @@ from .services.admin_auth import (
 router = APIRouter(prefix="/api", tags=["Catalogo"])
 _producto_service = ProductoService()
 _pedido_service = PedidoService()
+_admin_catalog_service = AdminCatalogService()
 
 
 @asynccontextmanager
@@ -126,6 +138,17 @@ def crear_pedido(
 
 
 @router.get(
+    "/pedidos/mis-pedidos",
+    response_model=list[PedidoOut],
+    tags=["Pedidos"],
+)
+def listar_mis_pedidos(
+    db: Session = Depends(get_db),
+) -> list[PedidoOut]:
+    return _pedido_service.listar_pedidos(db=db, usuario_id=1)
+
+
+@router.get(
     "/pedidos",
     response_model=list[PedidoOut],
     tags=["Pedidos"],
@@ -164,6 +187,137 @@ def actualizar_estado_pedido(
     except PedidoNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get(
+    "/admin/catalogo/opciones",
+    response_model=AdminCatalogoOpciones,
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def obtener_opciones_catalogo_admin(
+    db: Session = Depends(get_db),
+) -> AdminCatalogoOpciones:
+    return _admin_catalog_service.list_options(db)
+
+
+@router.get(
+    "/admin/categorias",
+    response_model=list[AdminCategoriaOut],
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def listar_categorias_admin(
+    db: Session = Depends(get_db),
+) -> list[AdminCategoriaOut]:
+    return _admin_catalog_service.list_categories(db)
+
+
+@router.post(
+    "/admin/categorias",
+    response_model=AdminCategoriaOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def crear_categoria_admin(
+    payload: AdminCategoriaCreate,
+    db: Session = Depends(get_db),
+) -> AdminCategoriaOut:
+    try:
+        return _admin_catalog_service.create_category(db, payload)
+    except AdminCatalogConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+
+@router.put(
+    "/admin/categorias/{categoria_id}",
+    response_model=AdminCategoriaOut,
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def actualizar_categoria_admin(
+    categoria_id: int,
+    payload: AdminCategoriaUpdate,
+    db: Session = Depends(get_db),
+) -> AdminCategoriaOut:
+    try:
+        return _admin_catalog_service.update_category(db, categoria_id, payload)
+    except AdminCatalogNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except AdminCatalogConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get(
+    "/admin/productos",
+    response_model=list[AdminProductoOut],
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def listar_productos_admin(
+    db: Session = Depends(get_db),
+) -> list[AdminProductoOut]:
+    return _admin_catalog_service.list_products(db)
+
+
+@router.post(
+    "/admin/productos",
+    response_model=AdminProductoOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def crear_producto_admin(
+    payload: AdminProductoInput,
+    db: Session = Depends(get_db),
+) -> AdminProductoOut:
+    try:
+        return _admin_catalog_service.create_product(db, payload)
+    except AdminCatalogNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except AdminCatalogConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+
+@router.put(
+    "/admin/productos/{inventario_id}",
+    response_model=AdminProductoOut,
+    tags=["Administración"],
+    dependencies=[Depends(require_admin)],
+)
+def actualizar_producto_admin(
+    inventario_id: UUID,
+    payload: AdminProductoInput,
+    db: Session = Depends(get_db),
+) -> AdminProductoOut:
+    try:
+        return _admin_catalog_service.update_product(db, inventario_id, payload)
+    except AdminCatalogNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except AdminCatalogConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
 

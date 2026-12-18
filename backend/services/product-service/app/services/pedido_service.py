@@ -105,13 +105,22 @@ class PedidoService:
         )
         return PedidoOut.model_validate(pedido)
 
-    def listar_pedidos(self, db: Session, estado: str | None = None) -> list[PedidoOut]:
+    def listar_pedidos(
+        self,
+        db: Session,
+        estado: str | None = None,
+        usuario_id: int | None = None,
+    ) -> list[PedidoOut]:
         normalized = estado.strip().upper() if estado and estado.strip() else None
         if normalized and normalized not in ("PENDIENTE", "ENTREGADO"):
             raise PedidoValidationError(
                 "Estado inválido. Valores permitidos: PENDIENTE, ENTREGADO."
             )
-        pedidos = self._pedido_repo.list_pedidos(db=db, estado=normalized)
+        pedidos = self._pedido_repo.list_pedidos(
+            db=db,
+            estado=normalized,
+            usuario_id=usuario_id,
+        )
         return [PedidoOut.model_validate(p) for p in pedidos]
 
     def actualizar_estado(

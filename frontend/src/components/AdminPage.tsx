@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import axios from 'axios'
-import { LockKeyhole, LogIn } from 'lucide-react'
+import { Archive, ClipboardList, LockKeyhole, LogIn } from 'lucide-react'
+import { AdminCatalogView } from './AdminCatalogView'
 import { AdminOrdersView } from './AdminOrdersView'
 import { Header } from './Header'
 import { loginAdmin } from '../services/api'
@@ -8,6 +9,7 @@ import { loginAdmin } from '../services/api'
 const ADMIN_TOKEN_KEY = 'appwhisky_admin_token'
 
 export function AdminPage() {
+  const [section, setSection] = useState<'pedidos' | 'catalogo'>('pedidos')
   const [token, setToken] = useState(
     () => window.sessionStorage.getItem(ADMIN_TOKEN_KEY),
   )
@@ -48,10 +50,61 @@ export function AdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      <Header totalItems={0} showCart={false} />
+      <Header totalItems={0} showCart={false} showOrders={false} />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {token ? (
-          <AdminOrdersView token={token} onLogout={handleLogout} />
+          <div className="space-y-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-100 sm:text-3xl">
+                  Administración
+                </h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  Gestiona pedidos de todos los clientes y el catálogo de la tienda.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="self-start rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 hover:text-rose-300"
+              >
+                Cerrar sesión
+              </button>
+            </div>
+
+            <nav className="flex flex-wrap gap-2" aria-label="Secciones de administración">
+              <button
+                type="button"
+                onClick={() => setSection('pedidos')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
+                  section === 'pedidos'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'border border-slate-800 bg-slate-900 text-slate-300'
+                }`}
+              >
+                <ClipboardList className="h-4 w-4" />
+                Carritos / pedidos
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('catalogo')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
+                  section === 'catalogo'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'border border-slate-800 bg-slate-900 text-slate-300'
+                }`}
+              >
+                <Archive className="h-4 w-4" />
+                Productos y categorías
+              </button>
+            </nav>
+
+            {section === 'pedidos' ? (
+              <AdminOrdersView token={token} />
+            ) : (
+              <AdminCatalogView token={token} />
+            )}
+          </div>
         ) : (
           <section className="mx-auto mt-8 max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl sm:mt-16 sm:p-8">
             <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">

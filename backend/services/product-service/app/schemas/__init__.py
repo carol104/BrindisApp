@@ -1,4 +1,15 @@
-from .admin import AdminLoginRequest, AdminLoginResponse
+from .admin import (
+    AdminCatalogoOpciones,
+    AdminCategoriaCreate,
+    AdminCategoriaOut,
+    AdminCategoriaUpdate,
+    AdminLoginRequest,
+    AdminLoginResponse,
+    AdminMarcaOut,
+    AdminPresentacionOut,
+    AdminProductoInput,
+    AdminProductoOut,
+)
 from .pedido import (
     EstadoPedido,
     PedidoCreate,
@@ -17,6 +28,14 @@ from .producto import (
 __all__ = [
     "AdminLoginRequest",
     "AdminLoginResponse",
+    "AdminCatalogoOpciones",
+    "AdminCategoriaCreate",
+    "AdminCategoriaOut",
+    "AdminCategoriaUpdate",
+    "AdminMarcaOut",
+    "AdminPresentacionOut",
+    "AdminProductoInput",
+    "AdminProductoOut",
     "EstadoPedido",
     "FiltrosResponse",
     "HealthResponse",

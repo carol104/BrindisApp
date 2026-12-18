@@ -30,10 +30,16 @@ class PedidoRepository:
         return PedidoRepository.get_by_id(db, pedido.id) or pedido
 
     @staticmethod
-    def list_pedidos(db: Session, estado: str | None = None) -> list[Pedido]:
+    def list_pedidos(
+        db: Session,
+        estado: str | None = None,
+        usuario_id: int | None = None,
+    ) -> list[Pedido]:
         stmt = select(Pedido).options(selectinload(Pedido.items))
         if estado:
             stmt = stmt.where(Pedido.estado == estado)
+        if usuario_id is not None:
+            stmt = stmt.where(Pedido.usuario_id == usuario_id)
         stmt = stmt.order_by(Pedido.creado_en.desc())
         return list(db.scalars(stmt).all())
 

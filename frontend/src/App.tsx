@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AdminPage } from './components/AdminPage'
 import { CartDrawer } from './components/CartDrawer'
 import { CatalogFilters } from './components/CatalogFilters'
+import { CustomerOrdersView } from './components/CustomerOrdersView'
 import { Header } from './components/Header'
 import { ProductCard } from './components/ProductCard'
 import { ProductDetailModal } from './components/ProductDetailModal'
@@ -20,6 +21,8 @@ function CatalogPage() {
   const [selectedMarca, setSelectedMarca] = useState('')
   const [selectedProducto, setSelectedProducto] = useState<Producto | null>(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false)
+  const [ordersRefreshVersion, setOrdersRefreshVersion] = useState(0)
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [lastOrder, setLastOrder] = useState<Pedido | null>(null)
@@ -131,6 +134,7 @@ function CatalogPage() {
         })),
       })
       setLastOrder(created)
+      setOrdersRefreshVersion((version) => version + 1)
       clearCart()
       setStockRefreshVersion((version) => version + 1)
     } catch (checkoutRequestError) {
@@ -150,6 +154,7 @@ function CatalogPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <Header
         totalItems={totalItems}
+        onOpenOrders={() => setIsOrdersOpen(true)}
         onOpenCart={() => {
           setCheckoutError(null)
           setIsCartOpen(true)
@@ -261,6 +266,11 @@ function CatalogPage() {
         onRemoveItem={removeItem}
         onClearCart={clearCart}
         onCheckout={() => void handleCheckout()}
+      />
+      <CustomerOrdersView
+        isOpen={isOrdersOpen}
+        refreshKey={ordersRefreshVersion}
+        onClose={() => setIsOrdersOpen(false)}
       />
     </div>
   )

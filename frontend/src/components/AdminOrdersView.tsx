@@ -14,10 +14,9 @@ type FilterEstado = 'TODOS' | EstadoPedido
 
 interface AdminOrdersViewProps {
   token: string
-  onLogout: () => void
 }
 
-export function AdminOrdersView({ token, onLogout }: AdminOrdersViewProps) {
+export function AdminOrdersView({ token }: AdminOrdersViewProps) {
   const [filterEstado, setFilterEstado] = useState<FilterEstado>('TODOS')
   const [refreshTick, setRefreshTick] = useState(0)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
@@ -103,7 +102,7 @@ export function AdminOrdersView({ token, onLogout }: AdminOrdersViewProps) {
           </p>
         </div>
 
-        <div className="flex gap-2 self-start">
+        <div className="self-start">
           <button
             type="button"
             onClick={() => setRefreshTick((tick) => tick + 1)}
@@ -112,13 +111,6 @@ export function AdminOrdersView({ token, onLogout }: AdminOrdersViewProps) {
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             Actualizar
-          </button>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-rose-500/50 hover:text-rose-300 cursor-pointer"
-          >
-            Cerrar sesión
           </button>
         </div>
       </div>
