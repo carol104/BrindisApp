@@ -24,7 +24,7 @@ export function Header({
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-100 sm:text-xl">
-              AppWhisky
+              BrindisApp
             </h1>
             <p className="hidden text-xs text-slate-400 sm:block">
               Cava selecta &amp; destilados importados
