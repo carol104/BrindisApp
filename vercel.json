@@ -24,17 +24,11 @@
     },
     {
       "source": "/admin",
-      "destination": {
-        "service": "frontend",
-        "path": "/index.html"
-      }
+      "destination": "/index.html"
     },
     {
       "source": "/admin/(.*)",
-      "destination": {
-        "service": "frontend",
-        "path": "/index.html"
-      }
+      "destination": "/index.html"
     },
     {
       "source": "/(.*)",
