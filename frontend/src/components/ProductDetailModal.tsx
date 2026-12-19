@@ -67,7 +67,8 @@ export function ProductDetailModal({
   }, [onClose])
 
   const activeData = detalle ?? producto
-  const stockBadge = getStockBadgeInfo(activeData.stock_actual)
+  const stockDisponible = Math.max(0, activeData.stock_actual - inCartQuantity)
+  const stockBadge = getStockBadgeInfo(stockDisponible)
   const isOutOfStock = activeData.stock_actual <= 0
   const reachedLimit = inCartQuantity >= activeData.stock_actual
 
@@ -108,7 +109,7 @@ export function ProductDetailModal({
     },
     {
       label: 'Stock disponible',
-      value: `${activeData.stock_actual} ${activeData.stock_actual === 1 ? 'unidad' : 'unidades'}`,
+      value: `${stockDisponible} ${stockDisponible === 1 ? 'unidad' : 'unidades'}`,
     },
     {
       label: 'Presentación',

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import { AlertCircle, Wine } from 'lucide-react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { AlertCircle, CheckCircle2, Wine } from 'lucide-react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { AdminPage } from './components/AdminPage'
 import { CartDrawer } from './components/CartDrawer'
 import { CatalogFilters } from './components/CatalogFilters'
@@ -21,12 +21,15 @@ function CatalogPage() {
   const [selectedMarca, setSelectedMarca] = useState('')
   const [selectedProducto, setSelectedProducto] = useState<Producto | null>(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
-  const [isOrdersOpen, setIsOrdersOpen] = useState(false)
-  const [ordersRefreshVersion, setOrdersRefreshVersion] = useState(0)
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [lastOrder, setLastOrder] = useState<Pedido | null>(null)
+  const [cartNotice, setCartNotice] = useState<{
+    id: number
+    productName: string
+  } | null>(null)
   const [stockRefreshVersion, setStockRefreshVersion] = useState(0)
+  const navigate = useNavigate()
 
   const queryKey = `${debouncedSearch}::${selectedCategoria}::${selectedMarca}::${stockRefreshVersion}`
   const [catalogState, setCatalogState] = useState<{
@@ -54,6 +57,12 @@ function CatalogPage() {
     clearCart,
     getItemQuantity,
   } = useCart()
+
+  useEffect(() => {
+    if (!cartNotice) return
+    const timer = window.setTimeout(() => setCartNotice(null), 2500)
+    return () => window.clearTimeout(timer)
+  }, [cartNotice])
 
   // Debounce del buscador para evitar ráfagas innecesarias de peticiones
   useEffect(() => {
@@ -121,20 +130,31 @@ function CatalogPage() {
     setSelectedMarca('')
   }
 
-  const handleCheckout = async () => {
+  const addProductToCart = (producto: Producto) => {
+    if (getItemQuantity(producto.inventario_id) >= producto.stock_actual) return
+    setLastOrder(null)
+    addItem(producto, 1)
+    setCartNotice({ id: Date.now(), productName: producto.producto })
+  }
+
+  const handleCheckout = async (
+    details: {
+      nombre_destinatario: string | null
+    },
+  ) => {
     if (cartItems.length === 0 || isSubmittingOrder) return
     setIsSubmittingOrder(true)
     setCheckoutError(null)
     try {
       const created = await createPedido({
         usuario_id: 1,
+        ...details,
         items: cartItems.map((item) => ({
           inventario_id: item.producto.inventario_id,
           cantidad: item.cantidad,
         })),
       })
       setLastOrder(created)
-      setOrdersRefreshVersion((version) => version + 1)
       clearCart()
       setStockRefreshVersion((version) => version + 1)
     } catch (checkoutRequestError) {
@@ -154,7 +174,7 @@ function CatalogPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <Header
         totalItems={totalItems}
-        onOpenOrders={() => setIsOrdersOpen(true)}
+        onOpenOrders={() => navigate('/pedidos')}
         onOpenCart={() => {
           setCheckoutError(null)
           setIsCartOpen(true)
@@ -227,10 +247,7 @@ function CatalogPage() {
                 producto={producto}
                 inCartQuantity={getItemQuantity(producto.inventario_id)}
                 onSelect={setSelectedProducto}
-                onQuickAdd={(item) => {
-                  setLastOrder(null)
-                  addItem(item, 1)
-                }}
+                onQuickAdd={addProductToCart}
               />
             ))}
           </div>
@@ -244,10 +261,7 @@ function CatalogPage() {
           inCartQuantity={getItemQuantity(selectedProducto.inventario_id)}
           onProductsRefresh={syncProducts}
           onClose={() => setSelectedProducto(null)}
-          onAdd={(item) => {
-            setLastOrder(null)
-            addItem(item, 1)
-          }}
+          onAdd={addProductToCart}
           onUpdateQuantity={updateQuantity}
           onRemove={removeItem}
         />
@@ -265,13 +279,37 @@ function CatalogPage() {
         onUpdateQuantity={updateQuantity}
         onRemoveItem={removeItem}
         onClearCart={clearCart}
-        onCheckout={() => void handleCheckout()}
+        onCheckout={(details) => void handleCheckout(details)}
       />
-      <CustomerOrdersView
-        isOpen={isOrdersOpen}
-        refreshKey={ordersRefreshVersion}
-        onClose={() => setIsOrdersOpen(false)}
-      />
+      {cartNotice && (
+        <div
+          key={cartNotice.id}
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-500/30 bg-slate-900 px-4 py-3 shadow-2xl sm:left-auto sm:right-5 sm:w-auto sm:translate-x-0"
+        >
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-slate-100">
+              Añadido al carrito
+            </p>
+            <p className="truncate text-xs text-slate-400">
+              {cartNotice.productName}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setCheckoutError(null)
+              setIsCartOpen(true)
+              setCartNotice(null)
+            }}
+            className="shrink-0 rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+          >
+            Ver carrito
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -280,6 +318,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<CatalogPage />} />
+      <Route path="/pedidos" element={<CustomerOrdersView />} />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

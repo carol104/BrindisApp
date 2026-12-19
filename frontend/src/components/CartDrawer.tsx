@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
+  CalendarDays,
   CheckCircle2,
   Minus,
   Plus,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { ProductPrice } from './ProductPrice'
+import { ENTREGA_ESTIMADA } from '../constants/pedidos'
 import type { CartItem, Pedido } from '../types/catalogo'
 import { formatCurrency } from '../utils/format'
 
@@ -25,7 +27,9 @@ interface CartDrawerProps {
   onUpdateQuantity: (inventarioId: string, cantidad: number) => void
   onRemoveItem: (inventarioId: string) => void
   onClearCart: () => void
-  onCheckout: () => void
+  onCheckout: (details: {
+    nombre_destinatario: string | null
+  }) => void
 }
 
 export function CartDrawer({
@@ -42,6 +46,8 @@ export function CartDrawer({
   onClearCart,
   onCheckout,
 }: CartDrawerProps) {
+  const [nombreDestinatario, setNombreDestinatario] = useState('')
+
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -105,6 +111,27 @@ export function CartDrawer({
 
         {/* Lista de ítems */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="mb-4 space-y-3">
+            <label className="block space-y-1.5 text-xs font-medium text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <User className="h-3.5 w-3.5 text-amber-400" />
+                Nombre y apellido (opcional)
+              </span>
+              <input
+                autoComplete="name"
+                maxLength={120}
+                value={nombreDestinatario}
+                onChange={(event) => setNombreDestinatario(event.target.value)}
+                placeholder="¿A nombre de quién?"
+                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+              />
+            </label>
+            <p className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-400">
+              <CalendarDays className="h-3.5 w-3.5 text-amber-400" />
+              Entrega estimada: {ENTREGA_ESTIMADA}.
+            </p>
+          </div>
+
           {lastOrder && items.length === 0 && (
             <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-left">
               <div className="flex items-center gap-2 text-emerald-300">
@@ -114,10 +141,17 @@ export function CartDrawer({
                 </p>
               </div>
               <p className="mt-1.5 text-xs text-emerald-200/80">
-                Tu pedido de <strong>{lastOrder.usuario_nombre}</strong> (ID{' '}
+                Pedido a nombre de{' '}
+                <strong>
+                  {lastOrder.nombre_destinatario || lastOrder.usuario_nombre}
+                </strong>{' '}
+                (ID{' '}
                 {lastOrder.usuario_id}) por{' '}
                 <strong>{formatCurrency(lastOrder.total)}</strong> quedó registrado
                 como <strong>{lastOrder.estado}</strong>.
+              </p>
+              <p className="mt-1 text-xs text-emerald-200/80">
+                Entrega estimada: {ENTREGA_ESTIMADA}.
               </p>
               <p className="mt-1 font-mono text-[11px] text-emerald-300/70">
                 Pedido: {lastOrder.id.slice(0, 8)}
@@ -249,7 +283,11 @@ export function CartDrawer({
           <button
             type="button"
             disabled={items.length === 0 || isSubmitting}
-            onClick={onCheckout}
+            onClick={() =>
+              onCheckout({
+                nombre_destinatario: nombreDestinatario.trim() || null,
+              })
+            }
             className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
               items.length === 0 || isSubmitting
                 ? 'bg-slate-800 text-slate-500 cursor-not-allowed'

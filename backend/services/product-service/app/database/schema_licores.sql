@@ -103,7 +103,8 @@ CREATE TYPE tipo_movimiento_enum AS ENUM (
     'ENTRADA_COMPRA',
     'SALIDA_VENTA',
     'AJUSTE_INVENTARIO',
-    'MERMA_ROTURA'
+    'MERMA_ROTURA',
+    'DEVOLUCION_VENTA'
 );
 
 CREATE TABLE movimientos_inventario (
@@ -121,7 +122,7 @@ CREATE TABLE movimientos_inventario (
 CREATE OR REPLACE FUNCTION actualizar_stock_inventario()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NEW.tipo = 'ENTRADA_COMPRA' THEN
+    IF NEW.tipo IN ('ENTRADA_COMPRA', 'DEVOLUCION_VENTA') THEN
         UPDATE inventario_items
         SET stock_actual = stock_actual + NEW.cantidad,
             actualizado_en = NOW()
@@ -362,12 +363,13 @@ END $$;
 -- 7. PEDIDOS / CARRITOS ENVIADOS AL ADMIN (Sin login: Usuario #1 por defecto)
 -- ============================================================================
 
-CREATE TYPE pedido_estado_enum AS ENUM ('PENDIENTE', 'ENTREGADO');
+CREATE TYPE pedido_estado_enum AS ENUM ('PENDIENTE', 'ENTREGADO', 'CANCELADO');
 
 CREATE TABLE pedidos (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     usuario_id INT NOT NULL DEFAULT 1,
     usuario_nombre VARCHAR(100) NOT NULL DEFAULT 'Usuario 1',
+    nombre_destinatario VARCHAR(120),
     estado pedido_estado_enum NOT NULL DEFAULT 'PENDIENTE',
     total NUMERIC(10,2) NOT NULL DEFAULT 0.00,
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),

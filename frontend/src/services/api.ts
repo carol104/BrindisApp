@@ -5,9 +5,11 @@ import type {
   AdminProducto,
   AdminProductoInput,
   EstadoPedido,
+  EstadoPedidoAdmin,
   Filtros,
   Pedido,
   PedidoCreatePayload,
+  PedidoUpdatePayload,
   Producto,
   ProductoDetalle,
   ProductoQueryParams,
@@ -106,6 +108,22 @@ export async function fetchMisPedidos(): Promise<Pedido[]> {
   return data
 }
 
+export async function updateMiPedido(
+  pedidoId: string,
+  payload: PedidoUpdatePayload,
+): Promise<Pedido> {
+  const { data } = await apiClient.put<Pedido>(
+    `/api/pedidos/${pedidoId}`,
+    payload,
+  )
+  return data
+}
+
+export async function cancelMiPedido(pedidoId: string): Promise<Pedido> {
+  const { data } = await apiClient.delete<Pedido>(`/api/pedidos/${pedidoId}`)
+  return data
+}
+
 export interface AdminLoginPayload {
   username: string
   password: string
@@ -141,7 +159,7 @@ export async function fetchPedidos(
 
 export async function updatePedidoEstado(
   pedidoId: string,
-  estado: EstadoPedido,
+  estado: EstadoPedidoAdmin,
   token: string,
 ): Promise<Pedido> {
   const { data } = await apiClient.patch<Pedido>(`/api/pedidos/${pedidoId}/estado`, {

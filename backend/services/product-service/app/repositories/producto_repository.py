@@ -99,6 +99,7 @@ class ProductoRepository:
         cantidad: int,
         precio_unitario: float,
         cliente: str,
+        observacion: str = "Pedido realizado desde el catálogo",
     ) -> None:
         db.execute(
             text(
@@ -117,7 +118,7 @@ class ProductoRepository:
                     :cantidad,
                     :precio_unitario,
                     :cliente,
-                    'Pedido realizado desde el catálogo'
+                    :observacion
                 )
                 """
             ),
@@ -126,6 +127,46 @@ class ProductoRepository:
                 "cantidad": cantidad,
                 "precio_unitario": precio_unitario,
                 "cliente": cliente,
+                "observacion": observacion,
+            },
+        )
+
+    @staticmethod
+    def register_return(
+        db: Session,
+        inventario_id: UUID,
+        cantidad: int,
+        precio_unitario: float,
+        cliente: str,
+        observacion: str,
+    ) -> None:
+        db.execute(
+            text(
+                """
+                INSERT INTO movimientos_inventario (
+                    inventario_item_id,
+                    tipo,
+                    cantidad,
+                    precio_unitario,
+                    cliente_o_proveedor,
+                    observacion
+                )
+                VALUES (
+                    :inventario_id,
+                    'DEVOLUCION_VENTA'::tipo_movimiento_enum,
+                    :cantidad,
+                    :precio_unitario,
+                    :cliente,
+                    :observacion
+                )
+                """
+            ),
+            {
+                "inventario_id": inventario_id,
+                "cantidad": cantidad,
+                "precio_unitario": precio_unitario,
+                "cliente": cliente,
+                "observacion": observacion,
             },
         )
 

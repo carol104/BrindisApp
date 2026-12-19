@@ -31,6 +31,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/pedidos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pedidos/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "frontend"

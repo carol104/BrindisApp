@@ -43,7 +43,8 @@ export interface ProductoQueryParams {
   marca?: string
 }
 
-export type EstadoPedido = 'PENDIENTE' | 'ENTREGADO'
+export type EstadoPedido = 'PENDIENTE' | 'ENTREGADO' | 'CANCELADO'
+export type EstadoPedidoAdmin = Exclude<EstadoPedido, 'CANCELADO'>
 
 export interface PedidoItem {
   id: string
@@ -60,6 +61,7 @@ export interface Pedido {
   id: string
   usuario_id: number
   usuario_nombre: string
+  nombre_destinatario: string | null
   estado: EstadoPedido
   total: number
   creado_en: string
@@ -69,6 +71,15 @@ export interface Pedido {
 
 export interface PedidoCreatePayload {
   usuario_id: number
+  nombre_destinatario?: string | null
+  items: Array<{
+    inventario_id: string
+    cantidad: number
+  }>
+}
+
+export interface PedidoUpdatePayload {
+  nombre_destinatario: string | null
   items: Array<{
     inventario_id: string
     cantidad: number

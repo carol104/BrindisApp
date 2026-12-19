@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import {
   AlertCircle,
+  CalendarDays,
   CheckCircle2,
   Clock,
   RefreshCw,
   User,
+  X,
 } from 'lucide-react'
 import { fetchPedidos, updatePedidoEstado } from '../services/api'
+import { ENTREGA_ESTIMADA } from '../constants/pedidos'
 import type { EstadoPedido, Pedido } from '../types/catalogo'
 import { formatCurrency } from '../utils/format'
 
@@ -117,7 +120,7 @@ export function AdminOrdersView({ token }: AdminOrdersViewProps) {
 
       {/* Filtros de estado */}
       <div className="flex flex-wrap items-center gap-2">
-        {(['TODOS', 'PENDIENTE', 'ENTREGADO'] as const).map((estado) => (
+        {(['TODOS', 'PENDIENTE', 'ENTREGADO', 'CANCELADO'] as const).map((estado) => (
           <button
             key={estado}
             type="button"
@@ -132,7 +135,9 @@ export function AdminOrdersView({ token }: AdminOrdersViewProps) {
               ? 'Todos'
               : estado === 'PENDIENTE'
                 ? 'Pendientes'
-                : 'Entregados'}
+                : estado === 'ENTREGADO'
+                  ? 'Entregados'
+                  : 'Cancelados'}
           </button>
         ))}
       </div>
@@ -166,6 +171,7 @@ export function AdminOrdersView({ token }: AdminOrdersViewProps) {
         <div className="space-y-4">
           {pedidos.map((pedido) => {
             const isPendiente = pedido.estado === 'PENDIENTE'
+            const isCancelled = pedido.estado === 'CANCELADO'
             const isUpdating = updatingId === pedido.id
             const fecha = new Date(pedido.creado_en).toLocaleString('es-EC', {
               dateStyle: 'medium',
@@ -188,17 +194,32 @@ export function AdminOrdersView({ token }: AdminOrdersViewProps) {
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                           isPendiente
                             ? 'border-amber-500/30 bg-amber-500/15 text-amber-300'
-                            : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                            : isCancelled
+                              ? 'border-rose-500/30 bg-rose-500/15 text-rose-300'
+                              : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
                         }`}
                       >
                         {isPendiente ? (
                           <Clock className="h-3 w-3" />
+                        ) : isCancelled ? (
+                          <X className="h-3 w-3" />
                         ) : (
                           <CheckCircle2 className="h-3 w-3" />
                         )}
                         {pedido.estado}
                       </span>
                     </div>
+                    <p className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                      <User className="h-3 w-3 text-amber-400" />
+                      A nombre de{' '}
+                      <strong className="text-slate-300">
+                        {pedido.nombre_destinatario || 'No especificado'}
+                      </strong>
+                    </p>
+                    <p className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                      <CalendarDays className="h-3 w-3" />
+                      Entrega estimada: {ENTREGA_ESTIMADA}.
+                    </p>
                     <p className="text-xs text-slate-400">
                       Pedido <span className="font-mono text-slate-300">{pedido.id.slice(0, 8)}</span> · {fecha}
                     </p>
@@ -214,24 +235,26 @@ export function AdminOrdersView({ token }: AdminOrdersViewProps) {
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={isUpdating}
-                      onClick={() => void handleToggleEstado(pedido)}
-                      className={`rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
-                        isUpdating
-                          ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                    {!isCancelled && (
+                      <button
+                        type="button"
+                        disabled={isUpdating}
+                        onClick={() => void handleToggleEstado(pedido)}
+                        className={`rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+                          isUpdating
+                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                            : isPendiente
+                              ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                              : 'border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                        }`}
+                      >
+                        {isUpdating
+                          ? 'Guardando...'
                           : isPendiente
-                            ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-                            : 'border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
-                      }`}
-                    >
-                      {isUpdating
-                        ? 'Guardando...'
-                        : isPendiente
-                          ? 'Marcar entregado'
-                          : 'Marcar pendiente'}
-                    </button>
+                            ? 'Marcar entregado'
+                            : 'Marcar pendiente'}
+                      </button>
+                    )}
                   </div>
                 </div>
 

@@ -17,6 +17,7 @@ from .pedido import (
     PedidoItemCreate,
     PedidoItemOut,
     PedidoOut,
+    PedidoUpdate,
 )
 from .producto import (
     FiltrosResponse,
@@ -44,6 +45,7 @@ __all__ = [
     "PedidoItemCreate",
     "PedidoItemOut",
     "PedidoOut",
+    "PedidoUpdate",
     "ProductoDetalle",
     "ProductoResumen",
 ]

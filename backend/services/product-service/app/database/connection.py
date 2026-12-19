@@ -18,23 +18,43 @@ SCHEMA_FILE = Path(__file__).resolve().parent / "schema_licores.sql"
 MIGRATION_LOCK_ID = 72839104
 IS_SERVERLESS = bool(os.getenv("VERCEL"))
 
-PEDIDOS_MIGRATION_SQL = """
+PEDIDOS_ENUM_MIGRATION_SQL = """
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pedido_estado_enum') THEN
-        CREATE TYPE pedido_estado_enum AS ENUM ('PENDIENTE', 'ENTREGADO');
+        CREATE TYPE pedido_estado_enum AS ENUM ('PENDIENTE', 'ENTREGADO', 'CANCELADO');
+    ELSE
+        ALTER TYPE pedido_estado_enum ADD VALUE IF NOT EXISTS 'CANCELADO';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'tipo_movimiento_enum') THEN
+        CREATE TYPE tipo_movimiento_enum AS ENUM (
+            'ENTRADA_COMPRA',
+            'SALIDA_VENTA',
+            'AJUSTE_INVENTARIO',
+            'MERMA_ROTURA',
+            'DEVOLUCION_VENTA'
+        );
+    ELSE
+        ALTER TYPE tipo_movimiento_enum ADD VALUE IF NOT EXISTS 'DEVOLUCION_VENTA';
     END IF;
 END $$;
+"""
 
+PEDIDOS_MIGRATION_SQL = """
 CREATE TABLE IF NOT EXISTS pedidos (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     usuario_id INT NOT NULL DEFAULT 1,
     usuario_nombre VARCHAR(100) NOT NULL DEFAULT 'Usuario 1',
+    nombre_destinatario VARCHAR(120),
     estado pedido_estado_enum NOT NULL DEFAULT 'PENDIENTE',
     total NUMERIC(10,2) NOT NULL DEFAULT 0.00,
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE pedidos
+    ADD COLUMN IF NOT EXISTS nombre_destinatario VARCHAR(120);
 
 CREATE TABLE IF NOT EXISTS pedido_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -50,6 +70,24 @@ CREATE TABLE IF NOT EXISTS pedido_items (
 
 CREATE INDEX IF NOT EXISTS idx_pedidos_estado ON pedidos(estado);
 CREATE INDEX IF NOT EXISTS idx_pedidos_creado_en ON pedidos(creado_en DESC);
+
+CREATE OR REPLACE FUNCTION actualizar_stock_inventario()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.tipo IN ('ENTRADA_COMPRA', 'DEVOLUCION_VENTA') THEN
+        UPDATE inventario_items
+        SET stock_actual = stock_actual + NEW.cantidad,
+            actualizado_en = NOW()
+        WHERE id = NEW.inventario_item_id;
+    ELSIF NEW.tipo IN ('SALIDA_VENTA', 'MERMA_ROTURA') THEN
+        UPDATE inventario_items
+        SET stock_actual = stock_actual - NEW.cantidad,
+            actualizado_en = NOW()
+        WHERE id = NEW.inventario_item_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 """
 
 _init_lock = threading.Lock()
@@ -80,8 +118,8 @@ def ensure_database_initialized(
     retry_delay_s: float | None = None,
 ) -> None:
     """
-    Execute schema_licores.sql idempotently at startup only if the 'productos'
-    table does not yet exist. Includes a short connection retry loop for Docker.
+    Ensure the base schema exists and apply idempotent order migrations.
+    Includes a short connection retry loop for Docker.
     """
     global _db_initialized
     if _db_initialized:
@@ -110,12 +148,11 @@ def ensure_database_initialized(
                     table_exists = row is not None and row[0] is not None
 
                     if table_exists:
-                        cursor.execute("SELECT to_regclass('public.pedidos');")
-                        pedidos_row = cursor.fetchone()
-                        pedidos_exists = pedidos_row is not None and pedidos_row[0] is not None
-                        if not pedidos_exists:
-                            logger.info("Creando tablas de pedidos...")
-                            cursor.execute(PEDIDOS_MIGRATION_SQL)
+                        logger.info("Verificando esquema y migraciones de pedidos...")
+                        cursor.execute(PEDIDOS_ENUM_MIGRATION_SQL)
+                        raw_conn.commit()
+                        cursor.execute("SELECT pg_advisory_xact_lock(%s);", (MIGRATION_LOCK_ID,))
+                        cursor.execute(PEDIDOS_MIGRATION_SQL)
                         raw_conn.commit()
                         _db_initialized = True
                         logger.info("Tabla 'productos' detectada; migración verificada.")

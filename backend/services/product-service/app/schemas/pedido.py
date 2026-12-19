@@ -2,10 +2,11 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-EstadoPedido = Literal["PENDIENTE", "ENTREGADO"]
+EstadoPedido = Literal["PENDIENTE", "ENTREGADO", "CANCELADO"]
+EstadoPedidoAdmin = Literal["PENDIENTE", "ENTREGADO"]
 
 
 class PedidoItemCreate(BaseModel):
@@ -15,11 +16,29 @@ class PedidoItemCreate(BaseModel):
 
 class PedidoCreate(BaseModel):
     usuario_id: int = Field(default=1, ge=1)
+    nombre_destinatario: str | None = Field(default=None, max_length=120)
     items: list[PedidoItemCreate] = Field(min_length=1)
+
+    @field_validator("nombre_destinatario")
+    @classmethod
+    def normalize_recipient(cls, value: str | None) -> str | None:
+        normalized = value.strip() if value else ""
+        return normalized or None
+
+
+class PedidoUpdate(BaseModel):
+    nombre_destinatario: str | None = Field(default=None, max_length=120)
+    items: list[PedidoItemCreate] = Field(min_length=1)
+
+    @field_validator("nombre_destinatario")
+    @classmethod
+    def normalize_recipient(cls, value: str | None) -> str | None:
+        normalized = value.strip() if value else ""
+        return normalized or None
 
 
 class PedidoEstadoUpdate(BaseModel):
-    estado: EstadoPedido
+    estado: EstadoPedidoAdmin
 
 
 class PedidoItemOut(BaseModel):
@@ -41,6 +60,7 @@ class PedidoOut(BaseModel):
     id: UUID
     usuario_id: int
     usuario_nombre: str
+    nombre_destinatario: str | None
     estado: EstadoPedido
     total: float
     creado_en: datetime

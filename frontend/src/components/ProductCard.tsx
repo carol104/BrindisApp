@@ -21,7 +21,8 @@ export function ProductCard({
   onQuickAdd,
 }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false)
-  const stockBadge = getStockBadgeInfo(producto.stock_actual)
+  const stockDisponible = Math.max(0, producto.stock_actual - inCartQuantity)
+  const stockBadge = getStockBadgeInfo(stockDisponible)
   const isOutOfStock = producto.stock_actual <= 0
   const reachedStockLimit = inCartQuantity >= producto.stock_actual
   const showImage = Boolean(producto.imagen_url) && !imgFailed

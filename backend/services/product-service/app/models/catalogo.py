@@ -138,6 +138,7 @@ class Pedido(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     usuario_id = Column(Integer, nullable=False, default=1)
     usuario_nombre = Column(String(100), nullable=False, default="Usuario 1")
+    nombre_destinatario = Column(String(120), nullable=True)
     estado = Column(String(20), nullable=False, default="PENDIENTE")
     total = Column(Numeric(10, 2), nullable=False, default=0)
     creado_en = Column(DateTime(timezone=True), nullable=False, server_default=func.now())

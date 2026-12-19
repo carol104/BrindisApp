@@ -14,17 +14,25 @@ class PedidoRepository:
         db: Session,
         usuario_id: int,
         usuario_nombre: str,
+        nombre_destinatario: str | None,
         items: list[PedidoItem],
         total: float,
     ) -> Pedido:
         pedido = Pedido(
             usuario_id=usuario_id,
             usuario_nombre=usuario_nombre,
+            nombre_destinatario=nombre_destinatario,
             estado="PENDIENTE",
             total=total,
             items=items,
         )
         db.add(pedido)
+        db.commit()
+        db.refresh(pedido)
+        return PedidoRepository.get_by_id(db, pedido.id) or pedido
+
+    @staticmethod
+    def save(db: Session, pedido: Pedido) -> Pedido:
         db.commit()
         db.refresh(pedido)
         return PedidoRepository.get_by_id(db, pedido.id) or pedido
@@ -44,12 +52,18 @@ class PedidoRepository:
         return list(db.scalars(stmt).all())
 
     @staticmethod
-    def get_by_id(db: Session, pedido_id: UUID) -> Pedido | None:
+    def get_by_id(
+        db: Session,
+        pedido_id: UUID,
+        for_update: bool = False,
+    ) -> Pedido | None:
         stmt = (
             select(Pedido)
             .options(selectinload(Pedido.items))
             .where(Pedido.id == pedido_id)
         )
+        if for_update:
+            stmt = stmt.with_for_update()
         return db.scalars(stmt).first()
 
     @staticmethod
