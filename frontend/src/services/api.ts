@@ -18,6 +18,7 @@ import {
   calculateDiscountedPrice,
   DEFAULT_PRODUCT_DISCOUNT_PERCENTAGE,
 } from '../utils/format'
+import { getCustomerId } from '../utils/customerIdentity'
 
 function resolveApiBaseUrl(rawUrl: string | undefined): string {
   const trimmed = rawUrl?.trim()
@@ -44,6 +45,11 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+})
+
+apiClient.interceptors.request.use((config) => {
+  config.headers.set('X-Customer-Id', getCustomerId())
+  return config
 })
 
 function normalizeProductPricing<T extends Producto>(product: T): T {

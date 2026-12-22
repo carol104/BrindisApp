@@ -147,7 +147,6 @@ function CatalogPage() {
     setCheckoutError(null)
     try {
       const created = await createPedido({
-        usuario_id: 1,
         ...details,
         items: cartItems.map((item) => ({
           inventario_id: item.producto.inventario_id,

@@ -44,7 +44,7 @@ END $$;
 PEDIDOS_MIGRATION_SQL = """
 CREATE TABLE IF NOT EXISTS pedidos (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    usuario_id INT NOT NULL DEFAULT 1,
+    usuario_id VARCHAR(128) NOT NULL DEFAULT '1',
     usuario_nombre VARCHAR(100) NOT NULL DEFAULT 'Usuario 1',
     nombre_destinatario VARCHAR(120),
     estado pedido_estado_enum NOT NULL DEFAULT 'PENDIENTE',
@@ -52,6 +52,10 @@ CREATE TABLE IF NOT EXISTS pedidos (
     creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE pedidos
+    ALTER COLUMN usuario_id TYPE VARCHAR(128)
+    USING usuario_id::text;
 
 ALTER TABLE pedidos
     ADD COLUMN IF NOT EXISTS nombre_destinatario VARCHAR(120);

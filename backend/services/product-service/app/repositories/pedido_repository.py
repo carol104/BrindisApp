@@ -12,7 +12,7 @@ class PedidoRepository:
     @staticmethod
     def create_pedido(
         db: Session,
-        usuario_id: int,
+        usuario_id: str,
         usuario_nombre: str,
         nombre_destinatario: str | None,
         items: list[PedidoItem],
@@ -41,7 +41,7 @@ class PedidoRepository:
     def list_pedidos(
         db: Session,
         estado: str | None = None,
-        usuario_id: int | None = None,
+        usuario_id: str | None = None,
     ) -> list[Pedido]:
         stmt = select(Pedido).options(selectinload(Pedido.items))
         if estado:

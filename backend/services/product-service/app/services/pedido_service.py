@@ -38,7 +38,7 @@ class PedidoService:
         pedido_items: list[PedidoItem] = []
         salidas_stock: list[tuple[UUID, int, float]] = []
         total = 0.0
-        usuario_id = payload.usuario_id or 1
+        usuario_id = str(payload.usuario_id or "1")
         usuario_nombre = f"Usuario {usuario_id}"
 
         for inventario_id, cantidad in sorted(
@@ -111,7 +111,7 @@ class PedidoService:
         self,
         db: Session,
         pedido_id: UUID,
-        usuario_id: int,
+        usuario_id: str | int,
         payload: PedidoUpdate,
     ) -> PedidoOut:
         pedido = self._pedido_repo.get_by_id(
@@ -119,7 +119,7 @@ class PedidoService:
             pedido_id=pedido_id,
             for_update=True,
         )
-        if pedido is None or pedido.usuario_id != usuario_id:
+        if pedido is None or str(pedido.usuario_id) != str(usuario_id):
             raise PedidoNotFoundError(f"No se encontró el pedido '{pedido_id}'.")
         if pedido.estado != "PENDIENTE":
             raise PedidoValidationError(
@@ -244,14 +244,14 @@ class PedidoService:
         self,
         db: Session,
         pedido_id: UUID,
-        usuario_id: int,
+        usuario_id: str | int,
     ) -> PedidoOut:
         pedido = self._pedido_repo.get_by_id(
             db=db,
             pedido_id=pedido_id,
             for_update=True,
         )
-        if pedido is None or pedido.usuario_id != usuario_id:
+        if pedido is None or str(pedido.usuario_id) != str(usuario_id):
             raise PedidoNotFoundError(f"No se encontró el pedido '{pedido_id}'.")
         if pedido.estado != "PENDIENTE":
             raise PedidoValidationError(
@@ -286,7 +286,7 @@ class PedidoService:
         self,
         db: Session,
         estado: str | None = None,
-        usuario_id: int | None = None,
+        usuario_id: str | int | None = None,
     ) -> list[PedidoOut]:
         normalized = estado.strip().upper() if estado and estado.strip() else None
         if normalized and normalized not in ("PENDIENTE", "ENTREGADO", "CANCELADO"):
@@ -296,7 +296,7 @@ class PedidoService:
         pedidos = self._pedido_repo.list_pedidos(
             db=db,
             estado=normalized,
-            usuario_id=usuario_id,
+            usuario_id=str(usuario_id) if usuario_id is not None else None,
         )
         return [PedidoOut.model_validate(p) for p in pedidos]
 

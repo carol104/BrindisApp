@@ -15,7 +15,7 @@ class PedidoItemCreate(BaseModel):
 
 
 class PedidoCreate(BaseModel):
-    usuario_id: int = Field(default=1, ge=1)
+    usuario_id: str | int = Field(default="1")
     nombre_destinatario: str | None = Field(default=None, max_length=120)
     items: list[PedidoItemCreate] = Field(min_length=1)
 
@@ -58,7 +58,7 @@ class PedidoOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
-    usuario_id: int
+    usuario_id: str
     usuario_nombre: str
     nombre_destinatario: str | None
     estado: EstadoPedido

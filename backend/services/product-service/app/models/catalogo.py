@@ -136,7 +136,7 @@ class Pedido(Base):
     __tablename__ = "pedidos"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    usuario_id = Column(Integer, nullable=False, default=1)
+    usuario_id = Column(String(128), nullable=False, default="1")
     usuario_nombre = Column(String(100), nullable=False, default="Usuario 1")
     nombre_destinatario = Column(String(120), nullable=True)
     estado = Column(String(20), nullable=False, default="PENDIENTE")

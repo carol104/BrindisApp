@@ -59,7 +59,7 @@ export interface PedidoItem {
 
 export interface Pedido {
   id: string
-  usuario_id: number
+  usuario_id: string
   usuario_nombre: string
   nombre_destinatario: string | null
   estado: EstadoPedido
@@ -70,7 +70,6 @@ export interface Pedido {
 }
 
 export interface PedidoCreatePayload {
-  usuario_id: number
   nombre_destinatario?: string | null
   items: Array<{
     inventario_id: string

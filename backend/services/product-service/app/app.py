@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, status
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
@@ -128,9 +128,12 @@ def iniciar_sesion_admin(payload: AdminLoginRequest) -> AdminLoginResponse:
 def crear_pedido(
     payload: PedidoCreate,
     db: Session = Depends(get_db),
+    x_customer_id: str | None = Header(default=None, alias="X-Customer-Id"),
 ) -> PedidoOut:
     try:
-        return _pedido_service.crear_pedido(db=db, payload=payload)
+        customer_id = x_customer_id.strip() if x_customer_id else "1"
+        customer_payload = payload.model_copy(update={"usuario_id": customer_id})
+        return _pedido_service.crear_pedido(db=db, payload=customer_payload)
     except PedidoValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -145,8 +148,10 @@ def crear_pedido(
 )
 def listar_mis_pedidos(
     db: Session = Depends(get_db),
+    x_customer_id: str | None = Header(default=None, alias="X-Customer-Id"),
 ) -> list[PedidoOut]:
-    return _pedido_service.listar_pedidos(db=db, usuario_id=1)
+    customer_id = x_customer_id.strip() if x_customer_id else "1"
+    return _pedido_service.listar_pedidos(db=db, usuario_id=customer_id)
 
 
 @router.put(
@@ -158,12 +163,14 @@ def actualizar_mi_pedido(
     pedido_id: UUID,
     payload: PedidoUpdate,
     db: Session = Depends(get_db),
+    x_customer_id: str | None = Header(default=None, alias="X-Customer-Id"),
 ) -> PedidoOut:
     try:
+        customer_id = x_customer_id.strip() if x_customer_id else "1"
         return _pedido_service.actualizar_pedido(
             db=db,
             pedido_id=pedido_id,
-            usuario_id=1,
+            usuario_id=customer_id,
             payload=payload,
         )
     except PedidoNotFoundError as exc:
@@ -186,12 +193,14 @@ def actualizar_mi_pedido(
 def cancelar_mi_pedido(
     pedido_id: UUID,
     db: Session = Depends(get_db),
+    x_customer_id: str | None = Header(default=None, alias="X-Customer-Id"),
 ) -> PedidoOut:
     try:
+        customer_id = x_customer_id.strip() if x_customer_id else "1"
         return _pedido_service.cancelar_pedido(
             db=db,
             pedido_id=pedido_id,
-            usuario_id=1,
+            usuario_id=customer_id,
         )
     except PedidoNotFoundError as exc:
         raise HTTPException(
